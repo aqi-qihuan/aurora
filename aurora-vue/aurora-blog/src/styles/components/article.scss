@@ -561,6 +561,8 @@
   }
 
   a {
+    // 扩大行内链接的垂直点击热区（不改变行盒高度，避免正文排版错乱）
+    padding: 6px 0;
     text-shadow: -1px -1px 2px var(--background-primary), -1px 1px 2px var(--background-primary),
       1px -1px 2px var(--background-primary), 1px 1px 2px var(--background-primary);
     -webkit-text-fill-color: var(--text-bright);

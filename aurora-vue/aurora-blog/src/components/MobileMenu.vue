@@ -346,6 +346,11 @@ ul {
 
 // 语言切换按钮
 .lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   padding: 6px 16px;
   border-radius: 9999px;
   font-size: 0.8rem;

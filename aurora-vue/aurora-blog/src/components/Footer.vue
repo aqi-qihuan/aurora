@@ -11,13 +11,13 @@
               <b class="font-extrabold">&nbsp;{{ websiteConfig.author }}</b>
             </li>
             <li v-if="websiteConfig.gonganBeianNumber != '' && websiteConfig.gonganBeianNumber != undefined" class="flex flex-row mx-auto">
-              <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=41072802000219" target="_blank">
+              <a class="beian-link" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=41072802000219" target="_blank">
                 <img src="https://ws.aqi125.cn/aurora/config/gongan-beian-icon.png" style="float:left;"/> &nbsp;
                 <b class="font-extrabold border-b-2 border-ob hover:text-ob"> {{ websiteConfig.gonganBeianNumber }} </b>
               </a>
             </li>
             <li v-if="websiteConfig.beianNumber != '' && websiteConfig.beianNumber != undefined" class="flex flex-row mx-auto">
-              <a href="https://beian.miit.gov.cn/" target="_blank">
+              <a class="beian-link" href="https://beian.miit.gov.cn/" target="_blank">
                 <b class="font-extrabold border-b-2 border-ob hover:text-ob"> {{ websiteConfig.beianNumber }} </b>
               </a>
             </li>
@@ -56,3 +56,13 @@ export default defineComponent({
   }
 })
 </script>
+
+<style lang="scss" scoped>
+.beian-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
