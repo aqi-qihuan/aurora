@@ -25,3 +25,6 @@ aurora-springboot/src/test
 aipan-llm-merged.env
 .workbuddy
 .codebuddy
+
+# Local build toolchain (Node 26 downloaded on demand)
+.tmp-node26

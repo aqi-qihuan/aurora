@@ -3,7 +3,7 @@
 > 从 Java SpringBoot 4.1.0 完整迁移至 **Go 1.27**，兼容 Aurora 全套前端，支持可选 AI Agent 模块
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Go-1.27.3-00ADD8?style=for-the-badge&logo=go" />
+  <img src="https://img.shields.io/badge/Go-1.27.5-00ADD8?style=for-the-badge&logo=go" />
   <img src="https://img.shields.io/badge/Gin-1.10-008ECF?style=for-the-badge" />
   <img src="https://img.shields.io/badge/GORM-1.30-7C4DFF?style=for-the-badge" />
   <img src="https://img.shields.io/badge/ES-9.5-FEC514?style=for-the-badge&logo=elasticsearch" />
@@ -134,7 +134,7 @@ aurora-go/
 
 ### 前置要求
 
-- Go 1.27.3+（含中间证书信任漏洞安全修复，工具链见 go.mod toolchain go1.27.3）
+- Go 1.27.5+（含中间证书信任漏洞安全修复，工具链见 go.mod toolchain go1.27.5）
 - MySQL 8.4+ / Redis 8+ / RabbitMQ 4+ / Elasticsearch 9.x / RustFS（S3 兼容，MinIO 亦可）
 - 或直接使用 Docker Compose 一键启动
 
@@ -203,7 +203,7 @@ docker run -d --name aurora-go \
   -v /opt/aurora/app/configs:/app/configs \
   -e TZ=Asia/Shanghai \
   --restart=always \
-  alpine:3.22 \
+  alpine:3.25.1 \
   /app/aurora-server --config configs/config.yaml
 ```
 
@@ -542,7 +542,7 @@ agent:
 
 | 服务 | 镜像 | 端口 | 说明 |
 |:-----|:-----|:-----|:-----|
-| aurora-go | alpine:3.22 | 8080 | Go 后端 |
+| aurora-go | alpine:3.25.1 | 8080 | Go 后端 |
 | aurora-mysql | mysql:8.4.10 LTS | 3306 | 数据库 |
 | aurora-redis | redis:8.2.9-alpine | 6379 | 缓存 |
 | aurora-rabbitmq | rabbitmq:4.3.6-management | 5672/15672 | 消息队列 |

@@ -67,7 +67,7 @@ const addStaticRoutes = (): void => {
     name: 'TalkWrite',
     component: Layout,
     children: [
-      { path: '', component: () => import('@/views/talk/talk.vue'), meta: { title: '发布说说' } }
+      { path: '', component: () => import('@/views/talk/Talk.vue'), meta: { title: '发布说说' } }
     ]
   })
   router.addRoute({
@@ -75,7 +75,7 @@ const addStaticRoutes = (): void => {
     name: 'TalkEdit',
     component: Layout,
     children: [
-      { path: '', component: () => import('@/views/talk/talk.vue'), meta: { title: '编辑说说' } }
+      { path: '', component: () => import('@/views/talk/Talk.vue'), meta: { title: '编辑说说' } }
     ]
   })
 

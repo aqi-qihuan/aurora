@@ -2,8 +2,8 @@
 # Aurora Go - 多阶段构建 (极简镜像 ~15-25MB)
 # ============================================
 
-# Stage 1: 构建阶段（锁定 1.27.3：含中间证书信任漏洞安全修复）
-FROM golang:1.27.3-alpine AS builder
+# Stage 1: 构建阶段（锁定 1.27.5：含中间证书信任漏洞安全修复）
+FROM golang:1.27.5-alpine AS builder
 
 RUN apk add --no-cache git ca-certificates tzdata
 
@@ -23,7 +23,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
     ./cmd/server
 
 # Stage 2: 运行阶段 (极简alpine)
-FROM alpine:3.22
+FROM alpine:3.25.1
 LABEL maintainer="Aurora Team"
 LABEL description="Aurora Blog Go Backend with AI Agent (tRPC-Agent-Go)"
 LABEL version="1.0.0"
