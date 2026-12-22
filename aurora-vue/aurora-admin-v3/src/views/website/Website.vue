@@ -856,11 +856,16 @@ onMounted(() => { getWebsiteConfig() })
   .form-grid { grid-template-columns: 1fr; }
   .form-grid .full-width { grid-column: span 1; }
   .form-grid.two-col-upload { grid-template-columns: 1fr; }
-  .tab-header { padding: 0 12px; overflow-x: auto; }
-  .tab-item { padding: 12px 16px; font-size: 13px; white-space: nowrap; }
+  .tab-header { padding: 0 8px; overflow-x: auto; }
+  .tab-item { padding: 12px 10px; font-size: 13px; white-space: nowrap; }
   .tab-content { padding: 20px; }
   .save-bar { justify-content: center; }
   .btn-save { width: 100%; justify-content: center; }
   .qrcode-section .form-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 400px) {
+  .tab-item { padding: 11px 8px; font-size: 12px; gap: 4px; }
+  .tab-item .el-icon { font-size: 14px; }
 }
 </style>

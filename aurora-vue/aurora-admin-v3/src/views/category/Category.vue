@@ -70,7 +70,7 @@
         :header-cell-style="{ background: 'transparent' }"
         row-key="id">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="categoryName" label="分类名称" min-width="200" align="left">
+        <el-table-column prop="categoryName" label="分类名称" :min-width="isMobile ? 100 : 200" align="left">
           <template #default="{ row }">
             <div class="category-name-cell">
               <div class="category-color-dot" :style="{ background: getCategoryColor(row.categoryName) }"></div>
@@ -79,7 +79,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="articleCount" label="文章数量" width="140" align="center" sortable>
+        <el-table-column v-if="!isMobile" prop="articleCount" label="文章数量" width="140" align="center" sortable>
           <template #default="{ row }">
             <div class="article-count-cell">
               <div class="count-bar-container">
@@ -90,7 +90,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center" sortable>
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="180" align="center" sortable>
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -173,6 +173,8 @@ import {
 } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const router = useRouter()
 const pageStateStore = usePageStateStore()

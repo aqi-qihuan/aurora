@@ -81,8 +81,8 @@
         class="modern-table"
         :header-cell-style="{ background: 'transparent' }"
         row-key="id">
-        <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="jobName" label="任务名称" min-width="160" align="left">
+        <el-table-column v-if="!isMobile" type="selection" width="50" align="center" />
+        <el-table-column prop="jobName" label="任务名称" :min-width="isMobile ? 144 : 160" align="left">
           <template #default="{ row }">
             <div class="job-name-cell">
               <div class="job-icon" :class="row.status === 1 ? 'running' : 'paused'">
@@ -92,22 +92,22 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="jobGroup" label="任务分组" width="140" align="center">
+        <el-table-column v-if="!isMobile" prop="jobGroup" label="任务分组" width="140" align="center">
           <template #default="{ row }">
             <span class="group-badge">{{ row.jobGroup }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="cronExpression" label="Cron表达式" min-width="160" align="center">
+        <el-table-column v-if="!isMobile" prop="cronExpression" label="Cron表达式" min-width="160" align="center">
           <template #default="{ row }">
             <span class="cron-expression">{{ row.cronExpression }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="invokeTarget" label="调用目标" min-width="180" align="left" show-overflow-tooltip>
+        <el-table-column v-if="!isMobile" prop="invokeTarget" label="调用目标" min-width="180" align="left" show-overflow-tooltip>
           <template #default="{ row }">
             <span class="invoke-target">{{ row.invokeTarget }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="100" align="center">
+        <el-table-column v-if="!isMobile" label="状态" width="100" align="center">
           <template #default="{ row }">
             <div class="status-cell">
               <span class="status-dot" :class="row.status === 1 ? 'active' : 'inactive'"></span>
@@ -117,7 +117,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center">
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="180" align="center">
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -125,7 +125,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="160" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 132 : 160" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip content="编辑" placement="top" :show-after="500">
@@ -332,6 +332,8 @@ import { usePageStateStore } from '@/stores/pageState'
 import request from '@/utils/request'
 import logger from '@/utils/logger'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const router = useRouter()
 const pageStateStore = usePageStateStore()
 

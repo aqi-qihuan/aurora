@@ -43,7 +43,7 @@
       </div>
     </div>
     <div class="tabs-view-container">
-      <div class="tabs-wrapper">
+      <div class="tabs-wrapper" ref="tabsWrapper">
         <span 
           :class="isActive(item)" 
           v-for="item of appStore.tabList" 
@@ -88,6 +88,22 @@ const appStore = useAppStore()
 const themeSettingsVisible = ref(false)
 const themeSettingsRef = ref(null)
 const fullscreen = ref(false)
+const tabsWrapper = ref(null)
+
+// 将当前激活的标签滚动到标签栏可视区中间（移动端屏幕较窄时避免一直左滑找当前页）
+const scrollActiveTabIntoView = () => {
+  const wrap = tabsWrapper.value
+  if (!wrap) return
+  const active = wrap.querySelector('.tabs-view-item-active')
+  if (!active) return
+  const wrapRect = wrap.getBoundingClientRect()
+  const activeRect = active.getBoundingClientRect()
+  const target =
+    wrap.scrollLeft +
+    (activeRect.left - wrapRect.left) -
+    (wrap.clientWidth - activeRect.width) / 2
+  wrap.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+}
 
 // 面包屑导航
 const breadcrumbs = computed(() => {
@@ -99,13 +115,15 @@ const breadcrumbs = computed(() => {
   return matched
 })
 
-// 监听路由变化，添加标签
+// 监听路由变化，添加标签并自动定位当前标签
 watch(
   () => route.path,
-  (newPath) => {
+  async (newPath) => {
     if (newPath && newPath !== '/login') {
       appStore.saveTab(route)
     }
+    await nextTick()
+    scrollActiveTabIntoView()
   },
   { immediate: true }
 )

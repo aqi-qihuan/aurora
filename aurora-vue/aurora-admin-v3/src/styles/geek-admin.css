@@ -735,10 +735,60 @@
     min-height: 40px;
   }
 
+  /* 表格操作按钮：移动端固定触控尺寸且不被 flex 压缩 */
+  .el-table .action-btns {
+    gap: 4px !important;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .el-table .action-btn {
+    width: 32px !important;
+    height: 32px !important;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
   /* 图片自适应，避免固定宽度撑破容器 */
   img {
     max-width: 100%;
     height: auto;
+  }
+
+  /* md-editor 工具栏：移动端换行展示，避免单行横向滚动 */
+  .md-editor-toolbar-wrapper {
+    overflow-x: visible !important;
+    height: auto !important;
+  }
+
+  .md-editor-toolbar {
+    flex-wrap: wrap !important;
+    height: auto !important;
+    row-gap: 4px;
+    padding: 4px 0;
+  }
+
+  .md-editor-toolbar-left,
+  .md-editor-toolbar-right {
+    flex-wrap: wrap !important;
+    max-width: 100%;
+  }
+
+  .md-editor-toolbar-right {
+    margin-left: 0 !important;
+  }
+
+  /* 横向滚动提示：可滑动容器显示更明显的滚动条 */
+  .table-wrapper,
+  .el-scrollbar__wrap,
+  .tabs-wrapper,
+  .tab-header {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default, #cbd5e1) transparent;
+  }
+
+  .el-scrollbar__bar.is-horizontal {
+    opacity: 0.65;
   }
 }
 

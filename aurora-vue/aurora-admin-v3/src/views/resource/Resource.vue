@@ -61,7 +61,7 @@
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         class="modern-table"
         :header-cell-style="{ background: 'transparent' }">
-        <el-table-column prop="resourceName" label="资源名" min-width="200">
+        <el-table-column prop="resourceName" label="资源名" :min-width="isMobile ? 132 : 200">
           <template #default="{ row }">
             <div class="resource-name-cell">
               <div class="resource-icon" :class="{ 'is-module': !row.url }">
@@ -71,13 +71,13 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="url" label="资源路径" min-width="260">
+        <el-table-column v-if="!isMobile" prop="url" label="资源路径" min-width="260">
           <template #default="{ row }">
             <span v-if="row.url" class="resource-path">{{ row.url }}</span>
             <span v-else class="resource-path-empty">-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="requestMethod" label="请求方式" width="110" align="center">
+        <el-table-column v-if="!isMobile" prop="requestMethod" label="请求方式" width="110" align="center">
           <template #default="{ row }">
             <span v-if="row.requestMethod" class="method-badge" :class="row.requestMethod.toLowerCase()">
               {{ row.requestMethod }}
@@ -85,7 +85,7 @@
             <span v-else class="method-badge module-badge">MOD</span>
           </template>
         </el-table-column>
-        <el-table-column prop="isAnonymous" label="匿名访问" width="110" align="center">
+        <el-table-column v-if="!isMobile" prop="isAnonymous" label="匿名访问" width="110" align="center">
           <template #default="{ row }">
             <div v-if="row.url" class="switch-cell">
               <span class="switch-label" :class="{ active: row.isAnonymous === 1 }">
@@ -100,7 +100,7 @@
             <span v-else class="switch-label">-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center">
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="180" align="center">
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -108,7 +108,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 156 : 180" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip content="新增子项" placement="top" :show-after="500" v-if="row.children">
@@ -199,6 +199,8 @@ import {
 import request from '@/utils/request'
 import logger from '@/utils/logger'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 
 // 响应式数据

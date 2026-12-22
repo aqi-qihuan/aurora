@@ -61,7 +61,7 @@
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         class="modern-table"
         :header-cell-style="{ background: 'transparent' }">
-        <el-table-column prop="name" label="菜单名称" min-width="180">
+        <el-table-column prop="name" label="菜单名称" :min-width="isMobile ? 132 : 180">
           <template #default="{ row }">
             <div class="menu-name-cell">
               <div class="menu-icon-wrapper">
@@ -71,24 +71,24 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="orderNum" label="排序" width="90" align="center">
+        <el-table-column v-if="!isMobile" prop="orderNum" label="排序" width="90" align="center">
           <template #default="{ row }">
             <span class="order-badge">{{ row.orderNum }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="path" label="访问路径" min-width="180">
+        <el-table-column v-if="!isMobile" prop="path" label="访问路径" min-width="180">
           <template #default="{ row }">
             <span v-if="row.path" class="menu-path">{{ row.path }}</span>
             <span v-else class="menu-path-empty">-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="component" label="组件路径" min-width="180">
+        <el-table-column v-if="!isMobile" prop="component" label="组件路径" min-width="180">
           <template #default="{ row }">
             <span v-if="row.component" class="menu-component">{{ row.component }}</span>
             <span v-else class="menu-path-empty">-</span>
           </template>
         </el-table-column>
-        <el-table-column prop="isHidden" label="状态" width="110" align="center">
+        <el-table-column v-if="!isMobile" prop="isHidden" label="状态" width="110" align="center">
           <template #default="{ row }">
             <div class="switch-cell">
               <span class="switch-label" :class="{ active: row.isHidden === 0 }">
@@ -102,7 +102,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center">
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="180" align="center">
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -110,7 +110,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 156 : 180" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip content="新增子菜单" placement="top" :show-after="500" v-if="row.children">
@@ -241,6 +241,8 @@ import request from '@/utils/request'
 import dayjs from 'dayjs'
 import logger from '@/utils/logger'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 
 // 响应式数据

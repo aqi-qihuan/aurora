@@ -1009,13 +1009,33 @@ onMounted(() => {
   .action-bar { flex-wrap: wrap; gap: 8px; }
   .action-left { flex-wrap: wrap; }
 
-  /* 表格移动端横向滚动，避免被 overflow:hidden 裁切 */
+  /* 移动端隐藏次要列，让表格自适应容器宽度，不再需要横向滑动 */
   .table-wrapper {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
   }
-  .elegant-table { min-width: 900px; }
+  .elegant-table { min-width: 0; width: 100%; table-layout: fixed; }
+  .elegant-table th,
+  .elegant-table td { padding: 10px 8px; }
+
+  /* 隐藏 #、任务组名、调用目标、日志信息、执行时间列 */
+  .elegant-table th:nth-child(2),
+  .elegant-table td:nth-child(2),
+  .elegant-table th:nth-child(4),
+  .elegant-table td:nth-child(4),
+  .elegant-table th:nth-child(5),
+  .elegant-table td:nth-child(5),
+  .elegant-table th:nth-child(6),
+  .elegant-table td:nth-child(6),
+  .elegant-table th:nth-child(8),
+  .elegant-table td:nth-child(8) { display: none; }
+
+  .col-check { width: 36px; }
+  .col-status { width: 70px; }
+  .col-action { width: 78px; }
+  .elegant-table td:nth-child(3) .cell-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .action-btn.detail { height: 36px; padding: 0 6px; font-size: 12px; }
 
   .pagination-bar {
     flex-direction: column;

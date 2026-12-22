@@ -90,7 +90,7 @@
       <!-- 现代化表格 -->
       <el-table :data="articles" @selection-change="selectionChange" v-loading="loading" class="modern-table" :header-cell-style="{ background: 'transparent' }" row-key="id">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="articleCover" label="文章封面" width="180" align="center">
+        <el-table-column v-if="!isMobile" prop="articleCover" label="文章封面" width="180" align="center">
           <template #default="scope">
             <div class="article-cover-wrapper">
               <el-image class="article-cover" lazy :src="scope.row.articleCover || 'https://static.talkxj.com/articles/c5cc2b2561bd0e3060a500198a4ad37d.png'" :preview-src-list="[scope.row.articleCover]" fit="cover" />
@@ -102,24 +102,24 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="articleTitle" label="标题" min-width="180" align="left">
+        <el-table-column prop="articleTitle" label="标题" :min-width="isMobile ? 110 : 180" align="left">
           <template #default="scope">
             <span class="article-title-text">{{ scope.row.articleTitle }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="categoryName" label="分类" width="110" align="center">
+        <el-table-column v-if="!isMobile" prop="categoryName" label="分类" width="110" align="center">
           <template #default="scope">
             <span class="category-text">{{ scope.row.categoryName }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="tagDTOs" label="标签" width="170" align="center">
+        <el-table-column v-if="!isMobile" prop="tagDTOs" label="标签" width="170" align="center">
           <template #default="scope">
             <div class="tag-cell">
               <el-tag v-for="item in scope.row.tagDTOs" :key="item.tagId" size="small" effect="light" class="article-tag">{{ item.tagName }}</el-tag>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="viewsCount" label="浏览量" width="140" align="center">
+        <el-table-column v-if="!isMobile" prop="viewsCount" label="浏览量" width="140" align="center">
           <template #default="scope">
             <div class="views-cell">
               <div class="views-bar-container">
@@ -129,12 +129,12 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="type" label="类型" width="80" align="center">
+        <el-table-column v-if="!isMobile" prop="type" label="类型" width="80" align="center">
           <template #default="scope">
             <el-tag :type="articleType(scope.row.type).tagType" effect="light" class="article-type-tag">{{ articleType(scope.row.type).name }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="发表时间" width="160" align="center">
+        <el-table-column v-if="!isMobile" prop="createTime" label="发表时间" width="160" align="center">
           <template #default="scope">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -142,17 +142,17 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="isTop" label="置顶" width="80" align="center">
+        <el-table-column v-if="!isMobile" prop="isTop" label="置顶" width="80" align="center">
           <template #default="scope">
             <el-switch v-model="scope.row.isTop" :active-value="1" :inactive-value="0" :disabled="scope.row.isDelete === 1" @change="changeTopAndFeatured(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column prop="isFeatured" label="推荐" width="80" align="center">
+        <el-table-column v-if="!isMobile" prop="isFeatured" label="推荐" width="80" align="center">
           <template #default="scope">
             <el-switch v-model="scope.row.isFeatured" :active-value="1" :inactive-value="0" :disabled="scope.row.isDelete === 1" @change="changeTopAndFeatured(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="操作" align="center" width="140" fixed="right">
+        <el-table-column label="操作" align="center" :width="isMobile ? 116 : 140" fixed="right">
           <template #default="scope">
             <div class="action-btns">
               <template v-if="scope.row.isDelete === 0">
@@ -246,6 +246,8 @@ import {
   Reading
 } from '@element-plus/icons-vue'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const router = useRouter()
 const pageStateStore = usePageStateStore()

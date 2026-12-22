@@ -695,7 +695,7 @@ const check = (log) => {
   .search-input { width: 100%; }
   .detail-grid { grid-template-columns: 1fr; }
 
-  /* 表格移动端横向滚动，避免被 overflow:hidden 裁切 */
+  /* 移动端隐藏次要列，让表格自适应容器宽度，不再需要横向滑动 */
   .table-wrapper {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -703,13 +703,35 @@ const check = (log) => {
   }
 
   .data-table {
-    min-width: 860px;
+    min-width: 0;
+    width: 100%;
+    table-layout: fixed;
   }
 
-  /* 行内操作按钮触控尺寸 */
+  .data-table thead th,
+  .data-table tbody td {
+    padding: 10px 8px;
+  }
+
+  .col-type,
+  .col-method,
+  .col-user,
+  .col-ip,
+  .col-time {
+    display: none;
+  }
+
+  .col-check { width: 36px; }
+  .col-module { width: 84px; min-width: 0; }
+  .col-desc { min-width: 0; max-width: none; }
+  .col-action { width: 116px; }
+
+  .cell-text { max-width: 100%; }
+
   .mini-btn {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
   }
 }
 </style>

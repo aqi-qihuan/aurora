@@ -69,7 +69,7 @@
         class="modern-table"
         :header-cell-style="{ background: 'transparent' }">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="roleName" label="角色名" min-width="160">
+        <el-table-column prop="roleName" label="角色名" :min-width="isMobile ? 82 : 160">
           <template #default="{ row }">
             <div class="role-name-cell">
               <div class="role-avatar">
@@ -79,12 +79,12 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="roleLabel" label="权限标签" width="160" align="center">
+        <el-table-column v-if="!isMobile" prop="roleLabel" label="权限标签" width="160" align="center">
           <template #default="{ row }">
             <span class="role-badge">{{ row.roleLabel }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center" sortable>
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="180" align="center" sortable>
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -92,7 +92,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="220" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 156 : 220" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip content="菜单权限" placement="top" :show-after="500">
@@ -220,6 +220,8 @@ import { usePageStateStore } from '@/stores/pageState'
 import dayjs from 'dayjs'
 import logger from '@/utils/logger'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const pageStateStore = usePageStateStore()
 

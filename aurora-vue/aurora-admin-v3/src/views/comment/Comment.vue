@@ -71,12 +71,12 @@
       <!-- 现代化表格 -->
       <el-table :data="comments" @selection-change="selectionChange" v-loading="loading" class="modern-table" :header-cell-style="{ background: 'transparent' }" row-key="id">
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="avatar" label="头像" width="80" align="center">
+        <el-table-column v-if="!isMobile" prop="avatar" label="头像" width="80" align="center">
           <template #default="{ row }">
             <el-avatar :size="40" :src="row.avatar" class="comment-avatar" />
           </template>
         </el-table-column>
-        <el-table-column prop="nickname" label="评论人" width="130" align="left">
+        <el-table-column v-if="!isMobile" prop="nickname" label="评论人" width="130" align="left">
           <template #default="{ row }">
             <div class="nickname-cell">
               <el-icon class="user-icon"><User /></el-icon>
@@ -84,7 +84,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="replyNickname" label="回复人" width="120" align="center">
+        <el-table-column v-if="!isMobile" prop="replyNickname" label="回复人" width="120" align="center">
           <template #default="{ row }">
             <div class="reply-cell">
               <el-icon v-if="row.replyNickname" class="reply-icon"><ChatLineRound /></el-icon>
@@ -92,7 +92,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="articleTitle" label="文章标题" min-width="160" align="left">
+        <el-table-column v-if="!isMobile" prop="articleTitle" label="文章标题" min-width="160" align="left">
           <template #default="{ row }">
             <el-tooltip :content="row.articleTitle" placement="top" :disabled="!row.articleTitle || row.articleTitle.length <= 20">
               <div class="article-title-cell">
@@ -102,14 +102,14 @@
             </el-tooltip>
           </template>
         </el-table-column>
-        <el-table-column prop="commentContent" label="评论内容" min-width="200" align="left">
+        <el-table-column prop="commentContent" label="评论内容" :min-width="isMobile ? 110 : 200" align="left">
           <template #default="{ row }">
             <div class="comment-content-wrapper">
               <div class="comment-content-text" v-html="sanitizeHtml(row.commentContent)" />
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="评论时间" width="160" align="center" sortable>
+        <el-table-column v-if="!isMobile" prop="createTime" label="评论时间" width="160" align="center" sortable>
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -117,20 +117,20 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="isReview" label="状态" width="100" align="center">
+        <el-table-column v-if="!isMobile" prop="isReview" label="状态" width="100" align="center">
           <template #default="{ row }">
             <span v-if="row.isReview == 0" class="status-badge pending"><el-icon><Loading /></el-icon> 审核中</span>
             <span v-if="row.isReview == 1" class="status-badge approved"><el-icon><Check /></el-icon> 正常</span>
           </template>
         </el-table-column>
-        <el-table-column label="来源" width="90" align="center">
+        <el-table-column v-if="!isMobile" label="来源" width="90" align="center">
           <template #default="{ row }">
             <span :class="['source-badge', getSourceType(row.type).tagType]">
               {{ getSourceType(row.type).name }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="120" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 116 : 120" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip v-if="row.isReview == 0" content="通过审核" placement="top" :show-after="500">
@@ -191,6 +191,8 @@ import dayjs from 'dayjs'
 import DOMPurify from 'dompurify'
 import logger from '@/utils/logger'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const pageStateStore = usePageStateStore()
 

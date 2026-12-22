@@ -69,12 +69,12 @@
         :data="userList"
         v-loading="loading"
         class="user-table">
-        <el-table-column prop="avatar" label="头像" align="center" width="70">
+        <el-table-column v-if="!isMobile" prop="avatar" label="头像" align="center" width="70">
           <template #default="{ row }">
             <el-avatar :src="row.avatar" :size="38" class="user-avatar" />
           </template>
         </el-table-column>
-        <el-table-column prop="nickname" label="昵称" min-width="120">
+        <el-table-column prop="nickname" label="昵称" :min-width="isMobile ? 100 : 120">
           <template #default="{ row }">
             <div class="nickname-cell">
               <span class="user-nickname">{{ row.nickname }}</span>
@@ -82,14 +82,14 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="loginType" label="登录方式" align="center" width="110">
+        <el-table-column v-if="!isMobile" prop="loginType" label="登录方式" align="center" width="110">
           <template #default="{ row }">
             <span :class="['login-badge', getLoginType(row.loginType).cls]">
               {{ getLoginType(row.loginType).label }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="roles" label="用户角色" min-width="160">
+        <el-table-column v-if="!isMobile" prop="roles" label="用户角色" min-width="160">
           <template #default="{ row }">
             <div class="role-tags">
               <el-tag
@@ -103,7 +103,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="isDisable" label="状态" align="center" width="100">
+        <el-table-column prop="isDisable" label="状态" align="center" :width="isMobile ? 90 : 100">
           <template #default="{ row }">
             <span :class="['status-badge', row.isDisable ? 'status-disabled' : 'status-enabled']">
               <span class="status-dot"></span>
@@ -117,22 +117,22 @@
               class="status-switch" />
           </template>
         </el-table-column>
-        <el-table-column prop="ipAddress" label="登录IP" align="center" width="130">
+        <el-table-column v-if="!isMobile" prop="ipAddress" label="登录IP" align="center" width="130">
           <template #default="{ row }">
             <span class="ip-text">{{ row.ipAddress || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="ipSource" label="登录地址" min-width="120">
+        <el-table-column v-if="!isMobile" prop="ipSource" label="登录地址" min-width="120">
           <template #default="{ row }">
             <span class="location-text">{{ row.ipSource || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="160" align="center">
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="160" align="center">
           <template #default="{ row }">
             <span class="time-text">{{ formatDate(row.createTime) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="lastLoginTime" label="上次登录" width="160" align="center">
+        <el-table-column v-if="!isMobile" prop="lastLoginTime" label="上次登录" width="160" align="center">
           <template #default="{ row }">
             <span class="time-text">{{ formatDate(row.lastLoginTime) }}</span>
           </template>
@@ -214,6 +214,8 @@ import { usePageStateStore } from '@/stores/pageState'
 import dayjs from 'dayjs'
 import logger from '@/utils/logger'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const pageStateStore = usePageStateStore()
 

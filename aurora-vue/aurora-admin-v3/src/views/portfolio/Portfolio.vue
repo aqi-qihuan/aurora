@@ -83,8 +83,8 @@
         class="modern-table"
         :header-cell-style="{ background: 'transparent' }"
         row-key="id">
-        <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="name" label="仓库信息" min-width="280" align="left">
+        <el-table-column v-if="!isMobile" type="selection" width="50" align="center" />
+        <el-table-column prop="name" label="仓库信息" :min-width="isMobile ? 120 : 280" align="left">
           <template #default="{ row }">
             <div class="repo-info-cell">
               <div class="repo-cover" :style="coverStyle(row)">
@@ -102,7 +102,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="language" label="语言" width="120" align="center">
+        <el-table-column v-if="!isMobile" prop="language" label="语言" width="120" align="center">
           <template #default="{ row }">
             <div class="lang-cell">
               <span class="lang-dot" :style="{ background: langColor(row.language) }"></span>
@@ -110,7 +110,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="stargazersCount" label="Star" width="100" align="center" sortable>
+        <el-table-column v-if="!isMobile" prop="stargazersCount" label="Star" width="100" align="center" sortable>
           <template #default="{ row }">
             <div class="star-cell">
               <el-icon class="star-icon"><Star /></el-icon>
@@ -118,7 +118,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="repoUpdatedAt" label="最近更新" width="160" align="center">
+        <el-table-column v-if="!isMobile" prop="repoUpdatedAt" label="最近更新" width="160" align="center">
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -126,7 +126,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="180" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 154 : 180" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip content="编辑" placement="top" :show-after="500">
@@ -235,6 +235,8 @@ import {
 import request from '@/utils/request'
 import dayjs from 'dayjs'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const loading = ref(true)
 const syncing = ref(false)
 const deleteFlag = ref(false)

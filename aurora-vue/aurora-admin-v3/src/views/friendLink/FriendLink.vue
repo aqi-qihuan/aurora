@@ -69,8 +69,8 @@
         class="modern-table"
         :header-cell-style="{ background: 'transparent' }"
         row-key="id">
-        <el-table-column type="selection" width="50" align="center" />
-        <el-table-column prop="linkName" label="友链信息" min-width="260" align="left">
+        <el-table-column v-if="!isMobile" type="selection" width="50" align="center" />
+        <el-table-column prop="linkName" label="友链信息" :min-width="isMobile ? 120 : 260" align="left">
           <template #default="{ row }">
             <div class="link-info-cell">
               <el-avatar :src="row.linkAvatar" :size="44" class="link-avatar">
@@ -83,7 +83,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="linkAddress" label="链接地址" min-width="200" align="left">
+        <el-table-column v-if="!isMobile" prop="linkAddress" label="链接地址" min-width="200" align="left">
           <template #default="{ row }">
             <div class="link-url-cell">
               <el-icon class="url-icon"><Link /></el-icon>
@@ -92,7 +92,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" width="180" align="center">
+        <el-table-column v-if="!isMobile" prop="createTime" label="创建时间" width="180" align="center">
           <template #default="{ row }">
             <div class="time-cell">
               <el-icon class="time-icon"><Clock /></el-icon>
@@ -100,7 +100,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="140" align="center" fixed="right">
+        <el-table-column label="操作" :width="isMobile ? 154 : 140" align="center" fixed="right">
           <template #default="{ row }">
             <div class="action-btns">
               <el-tooltip content="编辑" placement="top" :show-after="500">
@@ -194,6 +194,8 @@ import request from '@/utils/request'
 import { usePageStateStore } from '@/stores/pageState'
 import dayjs from 'dayjs'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const pageStateStore = usePageStateStore()
 

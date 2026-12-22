@@ -56,41 +56,41 @@
         :data="users"
         v-loading="loading"
         class="online-table">
-        <el-table-column prop="avatar" label="头像" align="center" width="70">
+        <el-table-column v-if="!isMobile" prop="avatar" label="头像" align="center" width="70">
           <template #default="{ row }">
             <el-avatar :src="row.avatar" :size="38" class="online-avatar">
               <el-icon><UserFilled /></el-icon>
             </el-avatar>
           </template>
         </el-table-column>
-        <el-table-column prop="nickname" label="昵称" min-width="120">
+        <el-table-column prop="nickname" label="昵称" :min-width="isMobile ? 160 : 120">
           <template #default="{ row }">
             <span class="nickname-text">{{ row.nickname }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="ipAddress" label="IP 地址" align="center" width="140">
+        <el-table-column v-if="!isMobile" prop="ipAddress" label="IP 地址" align="center" width="140">
           <template #default="{ row }">
             <span class="ip-text">{{ row.ipAddress || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="ipSource" label="登录地址" min-width="130">
+        <el-table-column v-if="!isMobile" prop="ipSource" label="登录地址" min-width="130">
           <template #default="{ row }">
             <span class="location-text">{{ row.ipSource || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="browser" label="浏览器" align="center" min-width="120">
+        <el-table-column v-if="!isMobile" prop="browser" label="浏览器" align="center" min-width="120">
           <template #default="{ row }">
             <span :class="['browser-badge', getBrowserCls(row.browser)]">
               {{ row.browser || '-' }}
             </span>
           </template>
         </el-table-column>
-        <el-table-column prop="os" label="操作系统" align="center" width="130">
+        <el-table-column v-if="!isMobile" prop="os" label="操作系统" align="center" width="130">
           <template #default="{ row }">
             <span class="os-text">{{ row.os || '-' }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="lastLoginTime" label="登录时间" width="170" align="center">
+        <el-table-column v-if="!isMobile" prop="lastLoginTime" label="登录时间" width="170" align="center">
           <template #default="{ row }">
             <span class="time-text">{{ formatDateTime(row.lastLoginTime) }}</span>
           </template>
@@ -158,6 +158,8 @@ import { usePageStateStore } from '@/stores/pageState'
 import { useUserStore } from '@/stores/user'
 import dayjs from 'dayjs'
 
+import { useIsMobile } from '@/utils/responsive'
+const isMobile = useIsMobile()
 const route = useRoute()
 const router = useRouter()
 const pageStateStore = usePageStateStore()
