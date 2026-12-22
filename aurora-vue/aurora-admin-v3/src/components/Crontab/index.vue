@@ -105,4 +105,25 @@ watch([second, minute, hour, day, month, week, year], () => {
 :deep(.el-tabs__content) {
   padding: 20px;
 }
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  :deep(.el-tabs__content) {
+    padding: 12px;
+  }
+
+  :deep(.el-tabs__item) {
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  :deep(.radio-item) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  :deep(.radio-item .el-select) {
+    max-width: 100%;
+  }
+}
 </style>

@@ -143,8 +143,8 @@ const removeTab = (tab) => {
 }
 
 const trigger = () => {
-  // 检测是否为移动端
-  if (window.innerWidth < 768) {
+  // 检测是否为移动端（与 CSS 的 max-width: 768px 保持一致）
+  if (window.innerWidth <= 768) {
     // 移动端触发侧边栏切换事件
     emit('toggle-mobile-sidebar')
   } else {
@@ -508,12 +508,36 @@ const isActive = (tab) => {
 
 @media (max-width: 768px) {
   .nav-bar {
-    padding: 0 12px;
-    height: 52px;
+    padding: 0 8px;
+    height: 56px;
+    gap: 4px;
+  }
+
+  .left-menu {
+    gap: 4px;
+    min-width: 0;
   }
 
   .el-breadcrumb {
     display: none;
+  }
+
+  .hambuger-container,
+  .screen-full,
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .right-menu {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .user-dropdown {
+    padding: 4px 6px;
+    min-height: 44px;
   }
 
   .user-name {
@@ -521,14 +545,29 @@ const isActive = (tab) => {
   }
 
   .tabs-view-container {
-    padding: 0 12px;
-    height: 36px;
+    padding: 0 8px;
+    height: 44px;
   }
 
   .tabs-view-item,
   .tabs-view-item-active {
-    padding: 0 8px;
-    font-size: 11px;
+    height: 36px;
+    line-height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .tabs-close-item {
+    height: 36px;
+    line-height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    flex-shrink: 0;
+  }
+
+  .el-icon-close {
+    padding: 4px;
   }
 }
 </style>

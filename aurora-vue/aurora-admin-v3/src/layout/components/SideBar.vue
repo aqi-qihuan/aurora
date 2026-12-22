@@ -5,6 +5,9 @@
         <el-icon :size="24"><Platform /></el-icon>
         <span>Aurora Admin</span>
       </div>
+      <button class="mobile-close-btn" type="button" aria-label="关闭侧边栏" @click="emit('menu-clicked')">
+        <el-icon :size="18"><Close /></el-icon>
+      </button>
     </div>
     <el-menu
       class="side-nav-bar"
@@ -55,7 +58,7 @@ import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useAppStore } from '@/stores/app'
-import { Platform, House, Document, User, Setting, ChatDotRound, Picture, Timer, Folder, Collection } from '@element-plus/icons-vue'
+import { Platform, House, Document, User, Setting, ChatDotRound, Picture, Timer, Folder, Collection, Close } from '@element-plus/icons-vue'
 
 const emit = defineEmits(['menu-clicked'])
 const route = useRoute()
@@ -96,8 +99,8 @@ const getIcon = (iconName) => {
 }
 
 const handleMenuSelect = () => {
-  // 移动端点击菜单项后关闭侧边栏
-  if (window.innerWidth < 768) {
+  // 移动端点击菜单项后关闭侧边栏（与 CSS 的 max-width: 768px 保持一致）
+  if (window.innerWidth <= 768) {
     setTimeout(() => {
       emit('menu-clicked')
     }, 100)
@@ -370,11 +373,35 @@ const handleMenuSelect = () => {
   background-color: var(--primary, #3B82F6);
 }
 
+/* 移动端抽屉关闭按钮（桌面隐藏） */
+.mobile-close-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mobile-close-btn:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
 /* ===== 移动端适配 ===== */
 @media (max-width: 768px) {
   .sidebar-container {
     transform: translateX(-100%);
     width: 280px !important;
+    max-width: 85vw;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease, border-color 0.3s ease;
   }
 
   .sidebar-container.mobile-visible {
@@ -387,14 +414,22 @@ const handleMenuSelect = () => {
 
   .sidebar-header {
     height: 56px;
+    justify-content: flex-start;
+    padding: 0 8px 0 16px;
   }
 
   .logo {
     font-size: 16px;
+    flex: 1;
+    min-width: 0;
   }
 
   .logo .el-icon {
     font-size: 22px;
+  }
+
+  .mobile-close-btn {
+    display: inline-flex;
   }
 
   .side-nav-bar {
@@ -403,8 +438,8 @@ const handleMenuSelect = () => {
 
   :deep(.el-menu-item),
   :deep(.el-sub-menu__title) {
-    height: 44px;
-    line-height: 44px;
+    height: 46px;
+    line-height: 46px;
   }
 }
 </style>

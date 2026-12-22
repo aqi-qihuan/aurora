@@ -693,5 +693,21 @@ const copyStack = () => {
   .search-box { width: 100%; }
   .search-input { width: 100%; }
   .detail-grid { grid-template-columns: 1fr; }
+
+  /* 表格移动端横向滚动，避免被 overflow:hidden 裁切 */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .data-table {
+    min-width: 860px;
+  }
+
+  .mini-btn {
+    width: 38px;
+    height: 38px;
+  }
 }
 </style>

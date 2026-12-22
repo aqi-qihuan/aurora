@@ -555,4 +555,32 @@ onUnmounted(() => {
   color: var(--neon-blue, #00D4FF);
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
 }
+
+/* 移动端适配 */
+@media (max-width: 768px) {
+  .article-title-container {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1rem;
+  }
+
+  .article-title-container .el-input {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .article-title-container .el-button {
+    flex: 1;
+    margin-left: 0 !important;
+    min-height: 44px;
+  }
+
+  .article-title-container .save-btn {
+    margin-left: 0;
+  }
+
+  .popover-container {
+    height: 200px;
+  }
+}
 </style>

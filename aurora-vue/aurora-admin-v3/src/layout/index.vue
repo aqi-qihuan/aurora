@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import NavBar from '@/layout/components/NavBar.vue'
 import SideBar from '@/layout/components/SideBar.vue'
@@ -29,6 +29,9 @@ import { useAppStore } from '@/stores/app'
 
 const route = useRoute()
 const appStore = useAppStore()
+
+// 与 CSS 的 @media (max-width: 768px) 保持一致
+const MOBILE_MAX_WIDTH = 768
 
 const isMobile = ref(false)
 const mobileSidebarVisible = ref(false)
@@ -41,44 +44,60 @@ const cachedViews = computed(() => {
     .map(tab => tab.name)
 })
 
+const setSidebarVisible = (visible) => {
+  mobileSidebarVisible.value = visible
+  const sidebarEl = sidebar.value?.$el
+  if (sidebarEl) {
+    sidebarEl.classList.toggle('mobile-visible', visible)
+  }
+  document.body.style.overflow = visible ? 'hidden' : ''
+}
+
 const checkMobile = () => {
-  isMobile.value = window.innerWidth < 768
+  isMobile.value = window.innerWidth <= MOBILE_MAX_WIDTH
   if (!isMobile.value) {
-    mobileSidebarVisible.value = false
+    setSidebarVisible(false)
   }
 }
 
 const toggleMobileSidebar = () => {
   if (isMobile.value) {
-    mobileSidebarVisible.value = !mobileSidebarVisible.value
-    const sidebarEl = sidebar.value?.$el
-    if (sidebarEl) {
-      if (mobileSidebarVisible.value) {
-        sidebarEl.classList.add('mobile-visible')
-      } else {
-        sidebarEl.classList.remove('mobile-visible')
-      }
-    }
+    setSidebarVisible(!mobileSidebarVisible.value)
   }
 }
 
 const handleMenuClicked = () => {
   if (isMobile.value) {
-    mobileSidebarVisible.value = false
-    const sidebarEl = sidebar.value?.$el
-    if (sidebarEl) {
-      sidebarEl.classList.remove('mobile-visible')
-    }
+    setSidebarVisible(false)
   }
 }
+
+const handleKeydown = (e) => {
+  if (e.key === 'Escape' && mobileSidebarVisible.value) {
+    setSidebarVisible(false)
+  }
+}
+
+// 路由切换时自动收起移动端抽屉
+watch(
+  () => route.path,
+  () => {
+    if (mobileSidebarVisible.value) {
+      setSidebarVisible(false)
+    }
+  }
+)
 
 onMounted(() => {
   checkMobile()
   window.addEventListener('resize', checkMobile)
+  window.addEventListener('keydown', handleKeydown)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', checkMobile)
+  window.removeEventListener('keydown', handleKeydown)
+  document.body.style.overflow = ''
 })
 </script>
 

@@ -654,6 +654,107 @@
   .pagination-container {
     padding: 14px 18px;
   }
+
+  /* 对话框：移动端限制在视口内并避免固定 px 宽度溢出 */
+  .el-dialog {
+    --el-dialog-width: calc(100vw - 24px) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    margin-top: 5vh !important;
+    margin-bottom: 5vh;
+  }
+
+  .el-dialog__header {
+    padding: 14px 16px 10px;
+  }
+
+  .el-dialog__body {
+    padding: 16px;
+  }
+
+  .el-dialog__footer {
+    padding: 12px 16px 16px;
+  }
+
+  .el-dialog__footer .el-button + .el-button {
+    margin-left: 8px;
+  }
+
+  /* 确认框 / 消息框适配窄屏 */
+  .el-message-box {
+    width: calc(100vw - 32px) !important;
+    max-width: calc(100vw - 32px);
+  }
+
+  /* 气泡弹层不超出视口 */
+  .el-popover.el-popper {
+    max-width: calc(100vw - 24px);
+  }
+
+  /* 分页：允许换行并居中，避免被容器裁切 */
+  .pagination-wrapper,
+  .pagination-bar,
+  .pagination-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .el-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
+    max-width: 100%;
+  }
+
+  .el-pagination .el-pagination__sizes,
+  .el-pagination .el-pagination__jump {
+    margin-left: 0;
+  }
+
+  .el-pagination .el-pager li {
+    min-width: 34px;
+    height: 34px;
+    line-height: 34px;
+  }
+
+  /* 表格横向滚动容器触摸优化 */
+  .el-table__body-wrapper,
+  .el-table__header-wrapper {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 表单控件与按钮触控尺寸 */
+  .el-input__wrapper,
+  .el-select__wrapper,
+  .el-textarea__inner {
+    min-height: 40px;
+  }
+
+  .el-button {
+    min-height: 40px;
+  }
+
+  /* 图片自适应，避免固定宽度撑破容器 */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .el-pagination .el-pagination__jump {
+    display: none;
+  }
+
+  .el-dialog {
+    margin-top: 3vh !important;
+    margin-bottom: 3vh;
+  }
+
+  .el-dialog__body {
+    padding: 12px;
+  }
 }
 
 /* ===== 工具提示 (Tooltip) ===== */

@@ -988,4 +988,44 @@ onMounted(() => {
 .dialog-close-btn:hover {
   background: var(--bg-body, #f9fafb);
 }
+
+/* ========== 响应式 ========== */
+@media (max-width: 1100px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .stats-row { grid-template-columns: 1fr; }
+
+  .filter-bar { flex-direction: column; align-items: stretch; padding: 14px; }
+  .filter-left { flex-direction: column; align-items: stretch; width: 100%; }
+  .filter-right { width: 100%; justify-content: flex-end; }
+  .filter-select { width: 100%; }
+  .filter-select :deep(.el-select),
+  .filter-date :deep(.el-date-editor) { width: 100% !important; }
+  .search-box,
+  .search-input { width: 100%; }
+
+  .action-bar { flex-wrap: wrap; gap: 8px; }
+  .action-left { flex-wrap: wrap; }
+
+  /* 表格移动端横向滚动，避免被 overflow:hidden 裁切 */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .elegant-table { min-width: 900px; }
+
+  .pagination-bar {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .detail-grid { grid-template-columns: 1fr; }
+  .dialog-close-btn { height: 40px; }
+  .action-btn.detail { height: 38px; }
+}
 </style>
