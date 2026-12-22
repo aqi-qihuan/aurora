@@ -532,7 +532,7 @@ $text-tertiary: #5a6488;
 }
 
 /* ============ 浅色主题适配 ============ */
-:global(html:not(.dark)) .portfolio-card {
+.theme-light .portfolio-card {
   background: #ffffff;
   border-color: rgba(201, 169, 97, 0.3);
 
