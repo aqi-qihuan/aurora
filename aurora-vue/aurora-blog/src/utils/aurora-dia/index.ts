@@ -60,6 +60,7 @@ export class AuroraDia {
     const eyesEl = document.getElementById('Aurora-Dia--eyes')
     if (leftEye instanceof HTMLElement && rightEye instanceof HTMLElement && eyesEl instanceof HTMLElement) {
       document.addEventListener('mousemove', (evt) => {
+        if (!document.getElementById('Aurora-Dia--eyes')) return // BUG-019：守卫 DOM 卸载
         clearTimeout(this.eyesAnimationTimer)
         eyesEl.classList.add('moving')
         const x = -(eyesEl.getBoundingClientRect().left - evt.clientX) / 100

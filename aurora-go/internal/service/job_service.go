@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"fmt"
+	"strings"
 	"log/slog"
 
 	"github.com/aurora-go/aurora/internal/dto"
@@ -10,8 +11,21 @@ import (
 	"github.com/aurora-go/aurora/internal/model"
 	"github.com/aurora-go/aurora/internal/scheduler"
 	"github.com/aurora-go/aurora/internal/vo"
+	"github.com/robfig/cron/v3"
 	"gorm.io/gorm"
 )
+
+// validateJobVO 校验定时任务必填字段与 Cron 表达式（BUG-006）
+func validateJobVO(vo vo.JobVO) error {
+	if strings.TrimSpace(vo.JobName) == "" || strings.TrimSpace(vo.InvokeTarget) == "" || strings.TrimSpace(vo.CronExpression) == "" {
+		return errors.ErrInvalidParams.WithMsg("任务名称、调用目标与Cron表达式不能为空")
+	}
+	parser := cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor)
+	if _, err := parser.Parse(vo.CronExpression); err != nil {
+		return errors.ErrInvalidParams.WithMsg("Cron表达式格式无效")
+	}
+	return nil
+}
 
 // JobService 定时任务业务逻辑 (对标 Java QuartzServiceImpl)
 type JobService struct {
@@ -25,6 +39,9 @@ func NewJobService(db *gorm.DB, scheduler *scheduler.Scheduler) *JobService {
 
 // CreateJob 创建定时任务
 func (s *JobService) CreateJob(ctx context.Context, jobVO vo.JobVO) (*model.Job, error) {
+	if err := validateJobVO(jobVO); err != nil {
+		return nil, err
+	}
 	job := model.Job{
 		JobName:        jobVO.JobName,
 		JobGroup:       jobVO.JobGroup,
@@ -50,6 +67,9 @@ func (s *JobService) CreateJob(ctx context.Context, jobVO vo.JobVO) (*model.Job,
 
 // UpdateJob 更新定时任务
 func (s *JobService) UpdateJob(ctx context.Context, id uint, jobVO vo.JobVO) error {
+	if err := validateJobVO(jobVO); err != nil {
+		return err
+	}
 	var job model.Job
 	if err := s.db.WithContext(ctx).First(&job, id).Error; err != nil {
 		return errors.ErrJobNotFound

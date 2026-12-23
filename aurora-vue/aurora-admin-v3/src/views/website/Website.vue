@@ -59,6 +59,7 @@
               class="avatar-uploader"
               action="/api/admin/config/images"
               :headers="headers"
+              :data="{ type: 'avatar' }"
               :show-file-list="false"
               :before-upload="beforeUpload"
               :on-success="handleAuthorAvatarSuccess">
@@ -75,6 +76,7 @@
               class="avatar-uploader"
               action="/api/admin/config/images"
               :headers="headers"
+              :data="{ type: 'logo' }"
               :show-file-list="false"
               :before-upload="beforeUpload"
               :on-success="handleLogoSuccess">
@@ -91,6 +93,7 @@
               class="avatar-uploader"
               action="/api/admin/config/images"
               :headers="headers"
+              :data="{ type: 'favicon' }"
               :show-file-list="false"
               :before-upload="beforeUpload"
               :on-success="handleFaviconSuccess">
@@ -228,6 +231,7 @@
               class="avatar-uploader"
               action="/api/admin/config/images"
               :headers="headers"
+              :data="{ type: 'userAvatar' }"
               :show-file-list="false"
               :before-upload="beforeUpload"
               :on-success="handleUserAvatarSuccess">
@@ -244,6 +248,7 @@
               class="avatar-uploader"
               action="/api/admin/config/images"
               :headers="headers"
+              :data="{ type: 'touristAvatar' }"
               :show-file-list="false"
               :before-upload="beforeUpload"
               :on-success="handleTouristAvatarSuccess">
@@ -318,6 +323,7 @@
                 class="avatar-uploader qrcode-uploader"
                 action="/api/admin/config/images"
                 :headers="headers"
+                :data="{ type: 'wechat_pay' }"
                 :show-file-list="false"
                 :before-upload="beforeUpload"
                 :on-success="handleWeiXinSuccess">
@@ -334,6 +340,7 @@
                 class="avatar-uploader qrcode-uploader"
                 action="/api/admin/config/images"
                 :headers="headers"
+                :data="{ type: 'alipay' }"
                 :show-file-list="false"
                 :before-upload="beforeUpload"
                 :on-success="handleAlipaySuccess">

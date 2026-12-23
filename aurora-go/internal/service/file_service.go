@@ -63,13 +63,13 @@ func (s *FileService) UploadSingle(ctx context.Context, file *multipart.FileHead
 	}
 	defer src.Close()
 
-	// TODO: P0-9 调用 UploadService.Upload() → MinIO或OSS
-	// uploadURL, uploadErr := uploadSvc.Upload(ctx, src, ext, file.Size)
-	_ = ctx
-
-	// 临时返回模拟URL (P0-9替换为真实上传)
+	// BUG-003：真实上传至 MinIO（失败时回退本地），返回可访问的完整 URL
 	randomStr, _ := util.GenerateRandomString(16)
-	url := fmt.Sprintf("/uploads/%s%s", randomStr, ext)
+	filePath := fmt.Sprintf("aurora/uploads/%d_%s%s", time.Now().Unix(), randomStr, ext)
+	if err := s.uploadFile(ctx, src, filePath); err != nil {
+		return nil, fmt.Errorf("上传文件失败: %w", err)
+	}
+	url := s.getFileAccessURL(filePath)
 
 	slog.Info("文件上传成功",
 		"filename", file.Filename,
@@ -225,22 +225,34 @@ func (s *FileService) UploadArticleImage(ctx context.Context, file *multipart.Fi
 
 // DeleteFile 删除已上传的文件
 func (s *FileService) DeleteFile(ctx context.Context, url string) error {
-	// TODO: P0-9 从MinIO/OSS删除文件
-	// uploadSvc.Delete(url)
+	if storage.MinIOClient != nil && s.cfg.Endpoint != "" {
+		objectName := s.extractObjectName(url)
+		if objectName != "" {
+			if err := storage.DeleteFile(ctx, objectName, s.cfg.Bucket); err != nil {
+				return fmt.Errorf("删除文件失败: %w", err)
+			}
+		}
+	}
 
 	slog.Info("文件删除", "url", url)
 	return nil
 }
 
+// extractObjectName 从完整访问URL中提取 MinIO 对象名
+func (s *FileService) extractObjectName(url string) string {
+	idx := strings.Index(url, "/aurora/")
+	if idx < 0 {
+		return ""
+	}
+	return strings.TrimPrefix(url[idx+1:], s.cfg.Bucket+"/")
+}
+
 // GetFileURL 获取文件访问URL (含PresignedURL支持私有桶)
 func (s *FileService) GetFileURL(ctx context.Context, path string, isPrivate bool) (string, error) {
-	// TODO: P0-9 MinIO PresignedURL 或 OSS签名URL
-	basePath := "https://cdn.example.com"
-	if isPrivate {
-		// 返回临时签名URL (有效期30分钟)
-		return basePath + "/sign/" + path + "?expires=1800", nil
+	if isPrivate && storage.MinIOClient != nil && s.cfg.Endpoint != "" {
+		return storage.GetPresignedURL(ctx, path, s.cfg.Bucket, 30*time.Minute)
 	}
-	return basePath + "/" + path, nil
+	return s.getFileAccessURL(path), nil
 }
 
 // ReadFileContent 读取文件内容(用于导入功能)

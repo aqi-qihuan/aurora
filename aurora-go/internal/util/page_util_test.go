@@ -2,7 +2,11 @@ package util
 
 import (
 	"math"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 // ===== Offset 测试 =====
@@ -224,4 +228,40 @@ func TestPageResultTotalPages(t *testing.T) {
 	if result.TotalPages != expected {
 		t.Errorf("TotalPages = %d; want %d", result.TotalPages, expected)
 	}
+}
+
+// ===== BUG-018：严格分页解析回归测试 =====
+
+func TestParseIntStrict(t *testing.T) {
+	valid := map[string]int{"1": 1, "42": 42, " 99 ": 99, "-1": -1}
+	for input, want := range valid {
+		got, err := ParseIntStrict(input)
+		if err != nil || got != want {
+			t.Errorf("ParseIntStrict(%q) = %d, %v; want %d, nil", input, got, err, want)
+		}
+	}
+	for _, input := range []string{"12abc34", "abc", "", "1.5"} {
+		if _, err := ParseIntStrict(input); err == nil {
+			t.Errorf("ParseIntStrict(%q) expected error, got nil", input)
+		}
+	}
+}
+
+func TestDefaultIntQueryStrict(t *testing.T) {
+	for _, input := range []string{"-1", "12abc34", "abc"} {
+		c := newGinContextWithQuery("current", input)
+		if got := DefaultIntQuery(c, "current", 1); got != 1 {
+			t.Errorf("DefaultIntQuery(%q) = %d; want default 1", input, got)
+		}
+	}
+	c := newGinContextWithQuery("current", "7")
+	if got := DefaultIntQuery(c, "current", 1); got != 7 {
+		t.Errorf("DefaultIntQuery(7) = %d; want 7", got)
+	}
+}
+
+func newGinContextWithQuery(key, val string) *gin.Context {
+	c, _ := gin.CreateTestContext(httptest.NewRecorder())
+	c.Request = httptest.NewRequest(http.MethodGet, "/?"+key+"="+val, nil)
+	return c
 }

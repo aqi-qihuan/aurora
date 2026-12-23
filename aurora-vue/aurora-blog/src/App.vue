@@ -133,6 +133,7 @@ export default defineComponent({
       document.addEventListener('copy', copyEventHandler)
     }
     const resizeHandler = () => {
+      if (!document.body) return // BUG-019
       const rect = document.body.getBoundingClientRect()
       const mobileState = rect.width - 1 < MOBILE_WIDTH
       if (isMobile.value !== mobileState) commonStore.changeMobileState(mobileState)

@@ -115,3 +115,24 @@ func MaskEmail(email string) string {
 	}
 	return email[:1] + "***" + email[atIndex:]
 }
+
+// NormalizeImageURL 归一化图片访问URL（BUG-020：统一HTTPS并合并路径中的重复斜杠）
+func NormalizeImageURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if strings.HasPrefix(raw, "http://") {
+		raw = "https://" + strings.TrimPrefix(raw, "http://")
+	}
+	if strings.HasPrefix(raw, "https://") {
+		idx := strings.Index(raw[8:], "/")
+		if idx < 0 {
+			return raw
+		}
+		host := raw[:8+idx]
+		path := strings.Join(strings.FieldsFunc(raw[8+idx:], func(r rune) bool { return r == '/' }), "/")
+		return host + "/" + path
+	}
+	return raw
+}

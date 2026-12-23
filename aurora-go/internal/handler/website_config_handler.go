@@ -85,7 +85,7 @@ func (h *WebsiteConfigHandler) GetAdminWebsiteConfig(c *gin.Context) {
 func (h *WebsiteConfigHandler) UpdateWebsiteConfig(c *gin.Context) {
 	var configVO vo.WebsiteConfigVO
 	if err := c.ShouldBindJSON(&configVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.registry.WebsiteConfig.UpdateConfig(c.Request.Context(), configVO); err != nil {

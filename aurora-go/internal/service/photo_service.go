@@ -9,6 +9,7 @@ import (
 	"github.com/aurora-go/aurora/internal/dto"
 	"github.com/aurora-go/aurora/internal/errors"
 	"github.com/aurora-go/aurora/internal/model"
+	"github.com/aurora-go/aurora/internal/util"
 	"gorm.io/gorm"
 )
 
@@ -204,16 +205,19 @@ func (s *PhotoService) ListPhotosByAlbumId(ctx context.Context, albumID uint) (*
 		return nil, errors.ErrAlbumNotFound
 	}
 
-	// 2. 获取照片URL列表（分页）
+	// 2. 获取照片URL列表（BUG-020：归一化历史数据中的 http 与重复斜杠）
 	var photoURLs []string
 	s.db.WithContext(ctx).Model(&model.Photo{}).
 		Select("photo_src").
 		Where("album_id = ? AND is_delete = 0", albumID).
 		Order("id DESC").
 		Pluck("photo_src", &photoURLs)
+	for i := range photoURLs {
+		photoURLs[i] = util.NormalizeImageURL(photoURLs[i])
+	}
 
 	return &dto.PhotoAlbumInfoDTO{
-		PhotoAlbumCover: album.AlbumCover,
+		PhotoAlbumCover: util.NormalizeImageURL(album.AlbumCover),
 		PhotoAlbumName:  album.AlbumName,
 		Photos:          photoURLs,
 	}, nil

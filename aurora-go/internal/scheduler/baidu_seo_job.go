@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -71,8 +72,12 @@ func (j *BaiduSeoJob) Run(ctx context.Context, params ...interface{}) error {
 	}
 	urls := urlBuf.String()
 
-	// Step 3: POST到百度推送API (对标Java restTemplate.postForObject(baiduApiUrl, entity, String.class))
+	// Step 3: POST到百度推送API (BUG-017：未配置真实Token时跳过，避免占位符导致每10分钟必然失败)
 	token := getBaiduSEOToken()
+	if token == "" {
+		slog.Info("百度SEO推送已跳过：未配置 BAIDU_SEO_TOKEN 环境变量")
+		return nil
+	}
 	apiURL := fmt.Sprintf("http://data.zz.baidu.com/urls?site=%s&token=%s", j.siteURL, token)
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, apiURL, strings.NewReader(urls))
@@ -109,13 +114,7 @@ func (j *BaiduSeoJob) Run(ctx context.Context, params ...interface{}) error {
 	return nil
 }
 
-// getBaiduSEOToken 获取百度推送Token (优先从环境变量读取)
+// getBaiduSEOToken 从环境变量 BAIDU_SEO_TOKEN 读取百度推送Token；未配置时返回空字符串
 func getBaiduSEOToken() string {
-	// 可通过环境变量或后续扩展为配置项
-	// 默认返回占位符，实际部署时需替换为真实Token
-	token := "" // TODO: 从config或环境变量读取
-	if token == "" {
-		token = "YOUR_BAIDU_TOKEN" // 占位符
-	}
-	return token
+	return strings.TrimSpace(os.Getenv("BAIDU_SEO_TOKEN"))
 }

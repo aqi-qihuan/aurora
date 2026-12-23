@@ -342,8 +342,8 @@ export default defineComponent({
     const moveMenuWindow = () => {
       const searchDropdownEl = document.getElementById('Search-Dropdown')
       const activeMenuEl = document.getElementById(`search-hit-item-${menuActiveIndex.value}`)
-      const containerHeight = searchDropdownEl?.getBoundingClientRect().height
-      const menuElHeight = activeMenuEl?.getBoundingClientRect().height
+      const containerHeight = searchDropdownEl?.getBoundingClientRect?.().height
+      const menuElHeight = activeMenuEl?.getBoundingClientRect?.().height
       if (menuElHeight && containerHeight && searchDropdownEl) {
         const currentMenuElheight = 36 + menuElHeight * (menuActiveIndex.value + 1)
         const heightDiff = currentMenuElheight - containerHeight

@@ -224,9 +224,10 @@ const current = ref(1)
 const size = ref(10)
 const count = ref(0)
 
-// 计算属性
-const approvedCount = computed(() => comments.value.filter(c => c.isReview === 1).length)
-const pendingCount = computed(() => comments.value.filter(c => c.isReview === 0).length)
+// 计算属性（BUG-013：统计使用后端全量计数，而非当前页数据）
+const statusCounts = ref({ approved: 0, pending: 0 })
+const approvedCount = computed(() => statusCounts.value.approved ?? 0)
+const pendingCount = computed(() => statusCounts.value.pending ?? 0)
 const uniqueUsers = computed(() => new Set(comments.value.map(c => c.nickname)).size)
 
 // 日期格式化
@@ -333,6 +334,7 @@ const listComments = () => {
     if (data && data.data) {
       comments.value = data.data.records || []
       count.value = data.data.count || 0
+      if (data.data.statusCounts) statusCounts.value = data.data.statusCounts
     }
     loading.value = false
   }).catch(error => {

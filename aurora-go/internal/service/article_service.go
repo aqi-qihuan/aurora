@@ -82,11 +82,11 @@ func (s *ArticleService) CreateArticle(ctx context.Context, userID uint, vo vo.A
 		if vo.Status != nil {
 			article.Status = *vo.Status
 		}
-		if vo.IsTop != 0 {
-			article.IsTop = vo.IsTop
+		if vo.IsTop != nil {
+			article.IsTop = *vo.IsTop
 		}
-		if vo.IsFeatured != 0 {
-			article.IsFeatured = vo.IsFeatured
+		if vo.IsFeatured != nil {
+			article.IsFeatured = *vo.IsFeatured
 		}
 		// 密码保护逻辑：设置了密码则强制设为加密状态
 		if vo.Password != "" {
@@ -244,7 +244,7 @@ func (s *ArticleService) GetArticleByID(ctx context.Context, id uint) (*dto.Arti
 	// 查询上一篇文章 (ID < 当前ID 的最大值, 只查已发布非删除的文章)
 	var preArt model.Article
 	preErr := s.db.WithContext(ctx).
-		Where("is_delete = 0 AND status IN (1, 2) AND id < ?", id).
+		Where("is_delete = 0 AND status = 1 AND id < ?", id).
 		Preload("Tags").
 		Preload("Category").
 		Preload("UserInfo").
@@ -259,7 +259,7 @@ func (s *ArticleService) GetArticleByID(ctx context.Context, id uint) (*dto.Arti
 	// 查询下一篇文章 (ID > 当前ID 的最小值, 查已发布非删除的文章)
 	var nextArt model.Article
 	nextErr := s.db.WithContext(ctx).
-		Where("is_delete = 0 AND status IN (1, 2) AND id > ?", id).
+		Where("is_delete = 0 AND status = 1 AND id > ?", id).
 		Preload("Tags").
 		Preload("Category").
 		Preload("UserInfo").
@@ -281,7 +281,7 @@ func (s *ArticleService) ListArticles(ctx context.Context, cond dto.ConditionVO,
 
 	baseQuery := s.db.WithContext(ctx).
 		Model(&model.Article{}).
-		Where("is_delete = 0 AND status IN (1, 2)") // 前台展示公开和私密文章（私密需密码）
+		Where("is_delete = 0 AND status = 1") // 前台列表仅展示公开文章，密码保护文章需通过详情页单独校验
 
 	// 动态条件构建
 	if cond.Keywords != "" {
@@ -393,11 +393,34 @@ func (s *ArticleService) ListAdminArticles(ctx context.Context, cond dto.Conditi
 		list[i] = s.toArticleAdminDTO(&a)
 	}
 
+	// BUG-013：全量状态统计（不受当前分页影响）
+	statusCounts := map[string]int64{}
+	var countRows []struct {
+		Status int8  `gorm:"column:status"`
+		Cnt    int64 `gorm:"column:cnt"`
+	}
+	s.db.WithContext(ctx).Model(&model.Article{}).
+		Select("status, COUNT(*) AS cnt").
+		Where("is_delete = 0").
+		Group("status").
+		Find(&countRows)
+	for _, row := range countRows {
+		switch row.Status {
+		case 1:
+			statusCounts["public"] = row.Cnt
+		case 2:
+			statusCounts["private"] = row.Cnt
+		case 3:
+			statusCounts["draft"] = row.Cnt
+		}
+	}
+
 	return &dto.PageResultDTO{
-		List:     list,
-		Count:    count,
-		PageNum:  page.PageNum,
-		PageSize: page.PageSize,
+		List:         list,
+		Count:        count,
+		PageNum:      page.PageNum,
+		PageSize:     page.PageSize,
+		StatusCounts: statusCounts,
 	}, nil
 }
 
@@ -432,8 +455,12 @@ func (s *ArticleService) UpdateArticle(ctx context.Context, vo vo.ArticleVO) (*m
 		// 更新文章字段
 		article.ArticleTitle = vo.ArticleTitle
 		article.ArticleContent = vo.ArticleContent
-		article.ArticleCover = vo.ArticleCover
-		article.CategoryID = newCategoryID
+		if vo.ArticleCover != "" {
+			article.ArticleCover = vo.ArticleCover
+		}
+		if newCategoryID != nil {
+			article.CategoryID = newCategoryID
+		}
 
 		if vo.Type != 0 {
 			article.Type = vo.Type
@@ -451,11 +478,11 @@ func (s *ArticleService) UpdateArticle(ctx context.Context, vo vo.ArticleVO) (*m
 			article.Status = 2
 			article.Password = vo.Password
 		}
-		if vo.IsTop != 0 {
-			article.IsTop = vo.IsTop
+		if vo.IsTop != nil {
+			article.IsTop = *vo.IsTop
 		}
-		if vo.IsFeatured != 0 {
-			article.IsFeatured = vo.IsFeatured
+		if vo.IsFeatured != nil {
+			article.IsFeatured = *vo.IsFeatured
 		}
 		if vo.OriginalURL != "" {
 			article.OriginalURL = vo.OriginalURL
@@ -744,7 +771,7 @@ func (s *ArticleService) GetArchives(ctx context.Context, current, size int) (*d
 	var totalCount int64
 	if err := s.db.WithContext(ctx).
 		Model(&model.Article{}).
-		Where("is_delete = 0 AND status IN (1, 2)").
+		Where("is_delete = 0 AND status = 1").
 		Count(&totalCount).Error; err != nil {
 		return nil, fmt.Errorf("统计文章数失败: %w", err)
 	}
@@ -753,7 +780,7 @@ func (s *ArticleService) GetArchives(ctx context.Context, current, size int) (*d
 	var articles []model.Article
 	offset := (current - 1) * size
 	if err := s.db.WithContext(ctx).
-		Where("is_delete = 0 AND status IN (1, 2)").
+		Where("is_delete = 0 AND status = 1").
 		Preload("Category").
 		Preload("UserInfo").
 		Preload("Tags").
@@ -1110,7 +1137,7 @@ func (s *ArticleService) GetTopArticles(ctx context.Context, limit int) ([]dto.A
 	// 性能优化：只查询必要字段，避免 SELECT *
 	if err := s.db.WithContext(ctx).
 		Select("id, user_id, article_cover, article_title, article_content, is_top, is_featured, status, type, category_id, create_time, update_time").
-		Where("is_delete = 0 AND status IN (1, 2) AND (is_top = 1 OR is_featured = 1)").
+		Where("is_delete = 0 AND status = 1 AND (is_top = 1 OR is_featured = 1)").
 		Preload("Tags", func(db *gorm.DB) *gorm.DB {
 			return db.Select("id, tag_name") // 只加载标签名
 		}).

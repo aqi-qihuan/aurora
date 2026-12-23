@@ -69,7 +69,7 @@ export default defineComponent({
     }
   },
   mounted() {
-    this.height = this.$el.getBoundingClientRect().height
+    if (this.$el) this.height = this.$el.getBoundingClientRect().height
     window.addEventListener('scroll', this.handleScroll)
     window.addEventListener('resize', this.handleResize)
   },
@@ -105,12 +105,13 @@ export default defineComponent({
     },
     handleScroll() {
       setTimeout(() => {
+        if (!this.$el) return // BUG-019：组件可能在延时回调前已卸载
         const documentHeight = document.documentElement.scrollHeight
         const width = this.$el.getBoundingClientRect().width
         const height = this.$el.getBoundingClientRect().height
         if (this.dynamicElClass !== '') {
           const dynamicEl = this.$el.querySelector(this.dynamicElClass)
-          this.height = dynamicEl.getBoundingClientRect().height || height
+          if (dynamicEl) this.height = dynamicEl.getBoundingClientRect().height || height
         }
         const scrollTop = window.scrollY
         this.width = width || 'auto'
@@ -147,7 +148,7 @@ export default defineComponent({
       }, 16)
     },
     handleResize() {
-      if (this.isSticky) {
+      if (this.isSticky && this.$el) {
         this.width = this.$el.getBoundingClientRect().width + 'px'
       }
     }

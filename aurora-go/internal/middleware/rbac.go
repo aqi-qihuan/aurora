@@ -59,8 +59,8 @@ func RBAC(registry *service.Registry) gin.HandlerFunc {
 			return
 		}
 
-		// 超级管理员自动放行
-		if userRoles == constant.RoleAdmin {
+		// 超级管理员自动放行（角色可能为 "user,admin" 等多角色逗号拼接）
+		if containsRole(userRoles, []string{constant.RoleAdmin}) {
 			c.Next()
 			return
 		}
@@ -161,5 +161,5 @@ func HasPermission(c *gin.Context, permission string) bool {
 
 // IsAdmin 检查当前用户是否为超级管理员
 func IsAdmin(c *gin.Context) bool {
-	return GetUserRole(c) == constant.RoleAdmin
+	return containsRole(GetUserRole(c), []string{constant.RoleAdmin})
 }

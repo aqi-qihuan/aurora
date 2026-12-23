@@ -10,8 +10,8 @@ export default {
   getArticlesByCategoryId: (params: any) => {
     return axios.get('/api/articles/categoryId', { params: params })
   },
-  getArticeById: (articleId: any) => {
-    return axios.get('/api/articles/' + articleId)
+  getArticeById: (articleId: any, accessToken?: string) => {
+    return axios.get('/api/articles/' + articleId, accessToken ? { headers: { 'X-Article-Access-Token': accessToken } } : undefined)
   },
   getAllCategories: () => {
     return axios.get('/api/categories/all')

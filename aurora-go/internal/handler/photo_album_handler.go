@@ -82,7 +82,7 @@ func (h *PhotoAlbumHandler) GetAlbumById(c *gin.Context) {
 func (h *PhotoAlbumHandler) SaveOrUpdate(c *gin.Context) {
 	var albumVO vo.PhotoAlbumVO
 	if err := c.ShouldBindJSON(&albumVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 

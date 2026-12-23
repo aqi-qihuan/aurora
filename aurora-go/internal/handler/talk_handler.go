@@ -83,7 +83,7 @@ func (h *TalkHandler) GetTalkById(c *gin.Context) {
 func (h *TalkHandler) SaveOrUpdate(c *gin.Context) {
 	var talkVO vo.TalkVO
 	if err := c.ShouldBindJSON(&talkVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 

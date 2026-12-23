@@ -8,6 +8,7 @@ export const useUserStore = defineStore('userStore', {
       userInfo: '' as any,
       token: '' as any,
       accessArticles: [] as any,
+      articleTokens: {} as Record<string, string>,
       tab: 0 as any,
       page: 1 as any
     }

@@ -96,7 +96,7 @@ func (h *CategoryHandler) ListCategoriesOption(c *gin.Context) {
 func (h *CategoryHandler) SaveOrUpdate(c *gin.Context) {
 	var categoryVO vo.CategoryVO
 	if err := c.ShouldBindJSON(&categoryVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 

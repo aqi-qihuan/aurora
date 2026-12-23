@@ -51,7 +51,7 @@ func (h *FriendLinkHandler) ListFriendLinks(c *gin.Context) {
 func (h *FriendLinkHandler) SaveOrUpdateFriendLink(c *gin.Context) {
 	var friendLinkVO vo.FriendLinkVO
 	if err := c.ShouldBindJSON(&friendLinkVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.SaveOrUpdateFriendLink(c.Request.Context(), friendLinkVO); err != nil {
@@ -105,7 +105,7 @@ func (h *FriendLinkHandler) ListAdminFriendLinks(c *gin.Context) {
 func (h *FriendLinkHandler) UpdateFriendLink(c *gin.Context) {
 	var friendLinkVO vo.FriendLinkVO
 	if err := c.ShouldBindJSON(&friendLinkVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.SaveOrUpdateFriendLink(c.Request.Context(), friendLinkVO); err != nil {

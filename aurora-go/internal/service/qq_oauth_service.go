@@ -106,12 +106,13 @@ func (s *QQOAuthService) Login(ctx context.Context, req *dto.QQLoginVO) (*dto.Us
 		return nil, fmt.Errorf("用户注册/登录处理失败: %w", err)
 	}
 
-	// Step 4: 生成JWT Token
+	// Step 4: 生成JWT Token（角色从数据库读取，避免空角色导致 RBAC 403 或硬编码越权）
 	userDetails := &dto.UserDetailsDTO{
 		ID:       userInfoDTO.ID,
 		Nickname: userInfoDTO.Nickname,
 		Avatar:   userInfoDTO.Avatar,
 		Email:    userInfoDTO.Email,
+		Roles:    s.userSvc.GetUserRoleNames(ctx, userInfoDTO.ID),
 	}
 	token, err := s.tokenSvc.CreateToken(userDetails)
 	if err != nil {

@@ -96,7 +96,7 @@ func (h *MenuHandler) GetUserMenus(c *gin.Context) {
 func (h *MenuHandler) SaveOrUpdate(c *gin.Context) {
 	var menuVO vo.MenuVO
 	if err := c.ShouldBindJSON(&menuVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -185,7 +185,7 @@ func (h *MenuHandler) UpdateMenuIsHidden(c *gin.Context) {
 		IsHidden int8 `json:"isHidden"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	// 修复：将IsHidden赋值到menuVO中

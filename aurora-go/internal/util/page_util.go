@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -66,17 +68,22 @@ func GetOffset(c *gin.Context) int {
 	return Offset(pageNum, pageSize)
 }
 
-// DefaultIntQuery 获取整数查询参数，带默认值
+// DefaultIntQuery 获取整数查询参数，带默认值（BUG-018：严格解析，非法输入直接回退默认值）
 func DefaultIntQuery(c *gin.Context, key string, defaultVal int) int {
 	val, exists := c.GetQuery(key)
 	if !exists {
 		return defaultVal
 	}
-	var result int
-	if _, err := ParseInt(val, &result); err != nil || result < 0 {
+	result, err := strconv.Atoi(strings.TrimSpace(val))
+	if err != nil || result < 0 {
 		return defaultVal
 	}
 	return result
+}
+
+// ParseIntStrict 严格解析整数字符串，任何非合法十进制整数均返回错误（BUG-018）
+func ParseIntStrict(s string) (int, error) {
+	return strconv.Atoi(strings.TrimSpace(s))
 }
 
 // ParseInt 通用整数解析器（替代 strconv.Atoi，支持更宽松的输入）

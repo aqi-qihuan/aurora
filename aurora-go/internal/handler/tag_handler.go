@@ -168,7 +168,7 @@ func (h *TagHandler) ListAdminTags(c *gin.Context) {
 func (h *TagHandler) SaveOrUpdate(c *gin.Context) {
 	var tagVO vo.TagVO
 	if err := c.ShouldBindJSON(&tagVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 

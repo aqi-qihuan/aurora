@@ -44,7 +44,7 @@ func NewUserAuthHandler(registry *service.Registry) *UserAuthHandler {
 func (h *UserAuthHandler) Register(c *gin.Context) {
 	var registerVO vo.RegisterVO
 	if err := c.ShouldBindJSON(&registerVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	result, err := h.registry.UserAuth.Register(c.Request.Context(), registerVO)
@@ -122,8 +122,8 @@ func (h *UserAuthHandler) Login(c *gin.Context) {
 			IsDisable:     0,        // 默认不禁用
 			Browser:       browser,
 			OS:            os,
-			LastLoginTime: time.Now(),        // 记录登录时间
-			Roles:         []string{"admin"}, // TODO: 从数据库查询实际角色
+			LastLoginTime: time.Now(), // 记录登录时间
+			Roles:         h.registry.UserAuth.GetUserRoleNames(c.Request.Context(), result.UserInfoID),
 		}
 
 		tokenString, err := h.registry.TokenSvc.CreateToken(userDetail)
@@ -186,7 +186,7 @@ func (h *UserAuthHandler) Logout(c *gin.Context) {
 func (h *UserAuthHandler) QQLogin(c *gin.Context) {
 	var qqVO dto.QQLoginVO
 	if err := c.ShouldBindJSON(&qqVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if h.registry.QQOAuthSvc == nil {
@@ -241,7 +241,7 @@ func (h *UserAuthHandler) UpdatePassword(c *gin.Context) {
 		Password string `json:"password" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&userVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -272,7 +272,7 @@ func (h *UserAuthHandler) UpdatePassword(c *gin.Context) {
 func (h *UserAuthHandler) ResetPassword(c *gin.Context) {
 	var resetVO dto.ResetPasswordVO
 	if err := c.ShouldBindJSON(&resetVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -485,7 +485,7 @@ func (h *UserAuthHandler) TriggerUserAreaStats(c *gin.Context) {
 
 	if err := job.Run(ctx); err != nil {
 		slog.Error("手动触发用户地域统计失败", "error", err.Error())
-		util.ResponseError(c, errors.ErrInternalServer.WithMsg(err.Error()))
+		util.ResponseError(c, errors.ErrInternalServer.WithMsg("服务暂时不可用，请稍后重试"))
 		return
 	}
 
@@ -507,7 +507,7 @@ func (h *UserAuthHandler) TriggerUserAreaStats(c *gin.Context) {
 func (h *UserAuthHandler) UpdateAdminPassword(c *gin.Context) {
 	var passwordVO vo.PasswordVO
 	if err := c.ShouldBindJSON(&passwordVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	// 获取当前用户ID (Gin Context中可能是 uint64 或 uint)
@@ -550,7 +550,7 @@ func (h *UserAuthHandler) UpdateUserRole(c *gin.Context) {
 		RoleIDs    []uint `json:"roleIds" binding:"required"`    // 角色ID列表
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -601,7 +601,7 @@ func (h *UserAuthHandler) UpdateUserDisable(c *gin.Context) {
 		IsDisable int8 `json:"isDisable" binding:"min=0,max=1"`   // 对标Java UserDisableVO.isDisable (0正常,1禁用)
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -701,7 +701,7 @@ func (h *UserAuthHandler) UpdateUserInfo(c *gin.Context) {
 		Website  string `json:"website"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -817,7 +817,7 @@ func (h *UserAuthHandler) UpdateUserAvatar(c *gin.Context) {
 func (h *UserAuthHandler) BindUserEmail(c *gin.Context) {
 	var emailVO dto.EmailVO
 	if err := c.ShouldBindJSON(&emailVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -890,7 +890,7 @@ func (h *UserAuthHandler) UpdateUserSubscribe(c *gin.Context) {
 		IsSubscribe int8 `json:"isSubscribe"` // 移除 required,允许 0 值(对标Java Integer类型)
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 

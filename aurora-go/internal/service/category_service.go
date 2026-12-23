@@ -22,6 +22,12 @@ func NewCategoryService(db *gorm.DB) *CategoryService {
 
 // CreateCategory 创建分类
 func (s *CategoryService) CreateCategory(ctx context.Context, vo vo.CategoryVO) (*model.Category, error) {
+	// BUG-009：显式查重（生产表未建唯一索引时仍保证分类名唯一）
+	var count int64
+	if err := s.db.WithContext(ctx).Model(&model.Category{}).
+		Where("category_name = ?", vo.CategoryName).Count(&count).Error; err == nil && count > 0 {
+		return nil, errors.ErrCategoryNameExists
+	}
 	category := model.Category{
 		CategoryName: vo.CategoryName,
 	}
@@ -43,6 +49,11 @@ func (s *CategoryService) UpdateCategory(ctx context.Context, id uint, vo vo.Cat
 		return errors.ErrCategoryNotFound
 	}
 
+	var count int64
+	if err := s.db.WithContext(ctx).Model(&model.Category{}).
+		Where("category_name = ? AND id <> ?", vo.CategoryName, id).Count(&count).Error; err == nil && count > 0 {
+		return errors.ErrCategoryNameExists
+	}
 	updates := map[string]interface{}{
 		"category_name": vo.CategoryName,
 	}

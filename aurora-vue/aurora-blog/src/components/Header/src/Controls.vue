@@ -346,10 +346,16 @@ export default defineComponent({
           articlePassword: reactiveDate.articlePassword
         })
         .then(({ data }) => {
-          if (data.flag) {
+          if (data.flag && data.data && data.data.verified) {
             reactiveDate.articlePasswordDialogVisible = false
-            userStore.accessArticles.push(String(reactiveDate.articleId))
-            // 触发事件让 Article.vue 重新获取文章
+            const articleId = String(reactiveDate.articleId)
+            if (!userStore.accessArticles.includes(articleId)) {
+              userStore.accessArticles.push(articleId)
+            }
+            if (data.data.accessToken) {
+              userStore.articleTokens[articleId] = data.data.accessToken
+            }
+            // 触发事件让 Article.vue 使用凭证重新获取文章
             emitter.emit('articlePasswordVerified')
           }
         })

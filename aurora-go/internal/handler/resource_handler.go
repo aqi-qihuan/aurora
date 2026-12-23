@@ -60,7 +60,7 @@ func (h *ResourceHandler) ListResources(c *gin.Context) {
 func (h *ResourceHandler) SaveOrUpdate(c *gin.Context) {
 	var resourceVO vo.ResourceVO
 	if err := c.ShouldBindJSON(&resourceVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -180,7 +180,7 @@ func (h *ResourceHandler) UpdateRoleResource(c *gin.Context) {
 		ResourceIDs []uint `json:"resourceIds"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.AssignResourceToRole(c.Request.Context(), uint(roleID), body.ResourceIDs); err != nil {

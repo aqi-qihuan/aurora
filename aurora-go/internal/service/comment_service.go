@@ -608,6 +608,11 @@ func (s *CommentService) ListAdminComments(ctx context.Context, cond dto.Conditi
 		list[i] = s.toCommentAdminDTO(&c)
 	}
 
+	// BUG-013：全量已通过/待审核计数
+	var countApproved, countPending int64
+	s.db.WithContext(ctx).Model(&model.Comment{}).Where("is_review = 1").Count(&countApproved)
+	s.db.WithContext(ctx).Model(&model.Comment{}).Where("is_review = 0").Count(&countPending)
+
 	// 批量查询标题（优化N+1问题）
 	if len(comments) > 0 {
 		// 收集所有非空的 topicId
@@ -682,6 +687,11 @@ func (s *CommentService) ListAdminComments(ctx context.Context, cond dto.Conditi
 	}
 
 	return &dto.PageResultDTO{
+		// BUG-013：全量审核状态统计（不受当前分页影响）
+		StatusCounts: map[string]int64{
+			"approved": countApproved,
+			"pending":  countPending,
+		},
 		List:     list,
 		Count:    count,
 		PageNum:  page.PageNum,
@@ -711,11 +721,16 @@ func (s *CommentService) ReviewComment(ctx context.Context, id uint, isReview in
 	return nil
 }
 
-// LikeComment 点赞评论 (使用 Redis 实现)
-func (s *CommentService) LikeComment(ctx context.Context, id uint) error {
-	// TODO: 实现 Redis 点赞逻辑
-	// 临时方案：返回成功
-	return nil
+// LikeComment 点赞评论 (使用 Redis Set 按用户去重，BUG-010)
+func (s *CommentService) LikeComment(ctx context.Context, id uint, userID uint) error {
+	var comment model.Comment
+	if err := s.db.WithContext(ctx).Select("id").First(&comment, id).Error; err != nil {
+		return errors.ErrCommentNotFound
+	}
+	if s.statsService == nil {
+		return fmt.Errorf("点赞服务未初始化")
+	}
+	return s.statsService.LikeComment(ctx, id, userID)
 }
 
 // DeleteComment 删除评论 (级联删除子评论 + 更新计数)

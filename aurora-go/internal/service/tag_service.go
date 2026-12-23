@@ -22,6 +22,12 @@ func NewTagService(db *gorm.DB) *TagService {
 
 // CreateTag 创建标签
 func (s *TagService) CreateTag(ctx context.Context, vo vo.TagVO) (*model.Tag, error) {
+	// BUG-009：显式查重（生产表未建唯一索引时仍保证标签名唯一）
+	var count int64
+	if err := s.db.WithContext(ctx).Model(&model.Tag{}).
+		Where("tag_name = ?", vo.TagName).Count(&count).Error; err == nil && count > 0 {
+		return nil, errors.ErrTagNameExists
+	}
 	tag := model.Tag{
 		TagName: vo.TagName,
 	}
@@ -43,6 +49,11 @@ func (s *TagService) UpdateTag(ctx context.Context, id uint, vo vo.TagVO) error 
 		return errors.ErrTagNotFound
 	}
 
+	var count int64
+	if err := s.db.WithContext(ctx).Model(&model.Tag{}).
+		Where("tag_name = ? AND id <> ?", vo.TagName, id).Count(&count).Error; err == nil && count > 0 {
+		return errors.ErrTagNameExists
+	}
 	result := s.db.WithContext(ctx).
 		Model(&tag).
 		Update("tag_name", vo.TagName)

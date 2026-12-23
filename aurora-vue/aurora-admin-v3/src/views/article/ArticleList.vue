@@ -279,9 +279,11 @@ const types = [
   { value: 3, label: '翻译' }
 ]
 
-const publicCount = computed(() => articles.value.filter(a => a.status === 1 && a.isDelete === 0).length)
-const privateCount = computed(() => articles.value.filter(a => a.status === 2 && a.isDelete === 0).length)
-const draftCount = computed(() => articles.value.filter(a => a.status === 3 && a.isDelete === 0).length)
+// BUG-013：统计使用后端返回的全量状态计数，而非当前页数据
+const statusCounts = ref({ public: 0, private: 0, draft: 0 })
+const publicCount = computed(() => statusCounts.value.public ?? 0)
+const privateCount = computed(() => statusCounts.value.private ?? 0)
+const draftCount = computed(() => statusCounts.value.draft ?? 0)
 
 const formatDate = (date) => date ? dayjs(date).format('YYYY-MM-DD') : ''
 
@@ -519,6 +521,7 @@ const listArticles = () => {
   }).then(({ data }) => {
     articles.value = data.data.records
     count.value = data.data.count
+    if (data.data.statusCounts) statusCounts.value = data.data.statusCounts
     loading.value = false
   }).catch(error => {
     loading.value = false

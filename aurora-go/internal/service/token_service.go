@@ -2,10 +2,16 @@ package service
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/aurora-go/aurora/internal/config"
@@ -181,6 +187,42 @@ func ExtractToken(authHeader string) string {
 		return authHeader[len(constant.TokenPrefix):]
 	}
 	return ""
+}
+
+// ===== 加密文章访问凭证（BUG-002：服务端强制校验密码保护） =====
+
+// CreateArticleAccessToken 为通过密码校验的文章签发短时访问凭证（绑定文章ID与客户端IP，2小时有效）
+func (s *TokenService) CreateArticleAccessToken(articleID uint, clientIP string) (string, error) {
+	expire := time.Now().Add(2 * time.Hour).Unix()
+	payload := fmt.Sprintf("%d|%s|%d", articleID, clientIP, expire)
+	mac := hmac.New(sha256.New, []byte(s.cfg.Secret))
+	mac.Write([]byte(payload))
+	return base64.RawURLEncoding.EncodeToString([]byte(payload + "|" + hex.EncodeToString(mac.Sum(nil)))), nil
+}
+
+// VerifyArticleAccessToken 校验加密文章访问凭证是否匹配文章ID与客户端IP且未过期
+func (s *TokenService) VerifyArticleAccessToken(token string, articleID uint, clientIP string) bool {
+	if token == "" {
+		return false
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(token)
+	if err != nil {
+		return false
+	}
+	parts := strings.Split(string(raw), "|")
+	if len(parts) != 4 {
+		return false
+	}
+	expire, err := strconv.ParseInt(parts[2], 10, 64)
+	if err != nil || expire < time.Now().Unix() {
+		return false
+	}
+	if parts[0] != strconv.FormatUint(uint64(articleID), 10) || parts[1] != clientIP {
+		return false
+	}
+	mac := hmac.New(sha256.New, []byte(s.cfg.Secret))
+	mac.Write([]byte(strings.Join(parts[:3], "|")))
+	return hmac.Equal([]byte(hex.EncodeToString(mac.Sum(nil))), []byte(parts[3]))
 }
 
 func generateUUID() string {

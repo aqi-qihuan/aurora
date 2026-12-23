@@ -43,7 +43,7 @@ type Router struct {
 // 所有Handler通过Registry获取Service实例, 确保单例共享
 func NewRouter(registry *service.Registry, tokenSvc *service.TokenService, logger *slog.Logger) *Router {
 	return &Router{
-		ArticleHandler:       NewArticleHandler(registry.Article, registry.File),
+		ArticleHandler:       NewArticleHandler(registry.Article, registry.File, registry.TokenSvc),
 		UserAuthHandler:      NewUserAuthHandler(registry),
 		CommentHandler:       NewCommentHandler(registry.Comment),
 		CategoryHandler:      NewCategoryHandler(registry.Category),

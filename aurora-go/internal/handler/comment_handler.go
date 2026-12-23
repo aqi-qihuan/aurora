@@ -87,7 +87,7 @@ func (h *CommentHandler) AddComment(c *gin.Context) {
 
 	var commentVO vo.CommentVO
 	if err := c.ShouldBindJSON(&commentVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	
@@ -138,7 +138,7 @@ func (h *CommentHandler) AddComment(c *gin.Context) {
 func (h *CommentHandler) ReplyComment(c *gin.Context) {
 	var replyVO vo.CommentVO
 	if err := c.ShouldBindJSON(&replyVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	
@@ -186,7 +186,12 @@ func (h *CommentHandler) LikeComment(c *gin.Context) {
 		util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的评论ID"))
 		return
 	}
-	if err := h.svc.LikeComment(c.Request.Context(), uint(id)); err != nil {
+	// BUG-010：传入当前登录用户ID，用于 Redis Set 去重防止重复点赞
+	userID := middleware.GetUserInfoID(c)
+	if userID == 0 {
+		userID = middleware.GetUserID(c)
+	}
+	if err := h.svc.LikeComment(c.Request.Context(), uint(id), userID); err != nil {
 		util.ResponseError(c, err)
 		return
 	}

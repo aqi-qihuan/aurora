@@ -67,7 +67,7 @@ func (h *PortfolioHandler) ListAdmin(c *gin.Context) {
 func (h *PortfolioHandler) Update(c *gin.Context) {
 	var v vo.PortfolioVO
 	if err := c.ShouldBindJSON(&v); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.UpdatePortfolio(c.Request.Context(), v); err != nil {

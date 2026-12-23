@@ -105,10 +105,10 @@ type CommentVO struct {
 // ===== 定时任务 VO =====
 
 type JobVO struct {
-	JobName        string `json:"jobName,omitempty"`        // 对标Java：无验证标签
-	JobGroup       string `json:"jobGroup,omitempty"`       // 对标Java：无验证标签（前端可能不传）
-	InvokeTarget   string `json:"invokeTarget,omitempty"`   // 对标Java：无验证标签
-	CronExpression string `json:"cronExpression,omitempty"` // 对标Java：无验证标签
+	JobName        string `json:"jobName" binding:"required,max=100"`        // BUG-006：任务名称必填
+	JobGroup       string `json:"jobGroup,omitempty"`                        // 前端可能不传
+	InvokeTarget   string `json:"invokeTarget" binding:"required,max=255"`   // BUG-006：调用目标必填
+	CronExpression string `json:"cronExpression" binding:"required,max=100"` // BUG-006：Cron表达式必填
 	MisfirePolicy  *int   `json:"misfirePolicy,omitempty"`  // 对标Java：Integer类型
 	Concurrent     *int   `json:"concurrent,omitempty"`     // 对标Java：Integer类型
 	Status         *int   `json:"status,omitempty"`         // 对标Java：Integer类型

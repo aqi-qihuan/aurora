@@ -3,10 +3,11 @@ package dto
 // PageResultDTO 通用分页结果（对标 Java PageResult / IPage）
 // 前端期望字段名: { records: [...], count: N, pageNum: 1, pageSize: 10 }
 type PageResultDTO struct {
-	List     interface{} `json:"records"`  // 数据列表（对标 Java MyBatis-Plus records）
-	Count    int64       `json:"count"`    // 总记录数
-	PageNum  int         `json:"pageNum"`
-	PageSize int         `json:"pageSize"`
+	List         interface{}        `json:"records"`  // 数据列表（对标 Java MyBatis-Plus records）
+	Count        int64              `json:"count"`    // 总记录数
+	PageNum      int                `json:"pageNum"`
+	PageSize     int                `json:"pageSize"`
+	StatusCounts map[string]int64   `json:"statusCounts,omitempty"` // 全量状态统计（BUG-013：不受分页影响）
 }
 
 // ConditionVO 通用查询条件

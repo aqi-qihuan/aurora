@@ -63,7 +63,7 @@ func (h *JobHandler) ListJobs(c *gin.Context) {
 func (h *JobHandler) SaveOrUpdate(c *gin.Context) {
 	var jobVO vo.JobVO
 	if err := c.ShouldBindJSON(&jobVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -139,7 +139,7 @@ func (h *JobHandler) UpdateJobStatus(c *gin.Context) {
 		Status int8 `json:"status"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.ChangeJobStatus(c.Request.Context(), body.ID, body.Status); err != nil {
@@ -167,7 +167,7 @@ func (h *JobHandler) RunJobOnce(c *gin.Context) {
 		JobGroup string `json:"jobGroup"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	log, err := h.svc.RunJobNow(c.Request.Context(), body.ID)
@@ -193,7 +193,7 @@ func (h *JobHandler) RunJobOnce(c *gin.Context) {
 func (h *JobHandler) SaveJob(c *gin.Context) {
 	var jobVO vo.JobVO
 	if err := c.ShouldBindJSON(&jobVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	result, err := h.svc.CreateJob(c.Request.Context(), jobVO)
@@ -222,7 +222,7 @@ func (h *JobHandler) UpdateJob(c *gin.Context) {
 		JobVO vo.JobVO    `json:"jobVO"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if body.ID > 0 {

@@ -16,12 +16,13 @@ import (
 
 // ArticleHandler 文章处理器（对标 Java ArticleController）
 type ArticleHandler struct {
-	svc  *service.ArticleService
-	file *service.FileService
+	svc      *service.ArticleService
+	file     *service.FileService
+	tokenSvc *service.TokenService
 }
 
-func NewArticleHandler(svc *service.ArticleService, file *service.FileService) *ArticleHandler {
-	return &ArticleHandler{svc: svc, file: file}
+func NewArticleHandler(svc *service.ArticleService, file *service.FileService, tokenSvc *service.TokenService) *ArticleHandler {
+	return &ArticleHandler{svc: svc, file: file, tokenSvc: tokenSvc}
 }
 
 // @Summary 获取文章列表
@@ -70,15 +71,31 @@ func (h *ArticleHandler) GetArticleById(c *gin.Context) {
 
 	articleID := uint(id)
 
-	// 先增加浏览量（异步，不阻塞响应）
-	h.svc.IncrementViewCount(c.Request.Context(), articleID)
-
 	// 获取文章详情
 	result, err := h.svc.GetArticleByID(c.Request.Context(), articleID)
 	if err != nil {
 		util.ResponseError(c, err)
 		return
 	}
+
+	// BUG-002：密码保护文章必须在服务端校验访问凭证，否则不返回正文
+	if result.Status == 2 {
+		token := c.GetHeader("X-Article-Access-Token")
+		if token == "" {
+			token = c.Query("accessToken")
+		}
+		clientIP := util.GetClientIP(c)
+		if h.tokenSvc == nil || !h.tokenSvc.VerifyArticleAccessToken(token, articleID, clientIP) {
+			result.ArticleContent = ""
+			result.PreArticleCard = nil
+			result.NextArticleCard = nil
+			util.ResponseSuccess(c, result)
+			return
+		}
+	}
+
+	// 校验通过后再增加浏览量（异步，不阻塞响应）
+	h.svc.IncrementViewCount(c.Request.Context(), articleID)
 	util.ResponseSuccess(c, result)
 }
 
@@ -163,9 +180,17 @@ func (h *ArticleHandler) TopAndFeaturedArticles(c *gin.Context) {
 // @Failure 500 {object} object "服务器内部错误"
 // @Router /api/archives/all [get]
 func (h *ArticleHandler) GetArchives(c *gin.Context) {
-	// 获取分页参数
-	current, _ := util.ParseInt(c.DefaultQuery("current", "1"), 1)
-	size, _ := util.ParseInt(c.DefaultQuery("size", "12"), 12)
+	// 获取分页参数（BUG-018：严格解析，非法值返回参数错误）
+	current, err := util.ParseIntStrict(c.DefaultQuery("current", "1"))
+	if err != nil || current < 1 {
+		util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的分页参数"))
+		return
+	}
+	size, err := util.ParseIntStrict(c.DefaultQuery("size", "12"))
+	if err != nil || size < 1 || size > 100 {
+		util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的分页参数"))
+		return
+	}
 
 	archives, err := h.svc.GetArchives(c.Request.Context(), current, size)
 	if err != nil {
@@ -192,7 +217,7 @@ func (h *ArticleHandler) GetArchives(c *gin.Context) {
 func (h *ArticleHandler) SaveArticle(c *gin.Context) {
 	var articleVO vo.ArticleVO
 	if err := c.ShouldBindJSON(&articleVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -245,7 +270,7 @@ func (h *ArticleHandler) UpdateArticleStatus(c *gin.Context) {
 	}
 	var statusVO vo.ArticleTopFeaturedVO
 	if err := c.ShouldBindJSON(&statusVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	statusVO.ID = uint(id)
@@ -361,7 +386,7 @@ func (h *ArticleHandler) ImportArticle(c *gin.Context) {
 func (h *ArticleHandler) ListAdminArticles(c *gin.Context) {
 	var condition dto.ConditionVO
 	if err := c.ShouldBindQuery(&condition); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	pageNum, pageSize := util.PageQuery(c)
@@ -398,7 +423,7 @@ func (h *ArticleHandler) UpdateArticlePassword(c *gin.Context) {
 		Password string `json:"password"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	// 更新文章密码
@@ -427,7 +452,7 @@ func (h *ArticleHandler) VerifyArticlePassword(c *gin.Context) {
 		ArticlePassword string `json:"articlePassword"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	
@@ -439,9 +464,19 @@ func (h *ArticleHandler) VerifyArticlePassword(c *gin.Context) {
 	}
 	
 	verified := h.svc.VerifyPassword(c.Request.Context(), uint(articleID), body.ArticlePassword)
-	util.ResponseSuccess(c, map[string]interface{}{
+	resp := map[string]interface{}{
 		"verified": verified,
-	})
+	}
+	if verified && h.tokenSvc != nil {
+		token, err := h.tokenSvc.CreateArticleAccessToken(uint(articleID), util.GetClientIP(c))
+		if err == nil {
+			resp["accessToken"] = token
+		} else {
+			slog.Warn("生成文章访问凭证失败", "articleId", articleID, "error", err)
+			resp["verified"] = false
+		}
+	}
+	util.ResponseSuccess(c, resp)
 }
 
 // @Summary 根据分类ID获取文章列表
@@ -517,7 +552,7 @@ func (h *ArticleHandler) ListArticlesByTagId(c *gin.Context) {
 func (h *ArticleHandler) UpdateArticleTopAndFeatured(c *gin.Context) {
 	var statusVO vo.ArticleTopFeaturedVO
 	if err := c.ShouldBindJSON(&statusVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.UpdateTopFeatured(c.Request.Context(), statusVO); err != nil {
@@ -578,7 +613,7 @@ func (h *ArticleHandler) UploadArticleImage(c *gin.Context) {
 	// 调用Service上传 (返回完整URL)
 	result, err := h.file.UploadArticleImage(c.Request.Context(), file)
 	if err != nil {
-		util.ResponseError(c, errors.ErrFileUploadFailed.WithMsg(err.Error()))
+		util.ResponseError(c, errors.ErrFileUploadFailed.WithMsg("文件上传失败，请检查文件格式与大小"))
 		return
 	}
 
@@ -627,7 +662,7 @@ func (h *ArticleHandler) GetAdminArticleById(c *gin.Context) {
 func (h *ArticleHandler) ExportArticle(c *gin.Context) {
 	var ids []uint
 	if err := c.ShouldBindJSON(&ids); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	

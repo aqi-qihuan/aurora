@@ -158,6 +158,26 @@ func (s *UserAuthService) Register(ctx context.Context, reg vo.RegisterVO) (*dto
 	return s.toUserDTO(&user), nil
 }
 
+// GetUserRoleNames 查询用户实际拥有的角色名列表 (对标 Java userAuthMapper.listRoleByUserInfoId)
+// 无角色时回退为普通用户，避免权限提升或角色为空导致 RBAC 拒绝
+func (s *UserAuthService) GetUserRoleNames(ctx context.Context, userInfoID uint) []string {
+	if s.db == nil || userInfoID == 0 {
+		return []string{constant.RoleUser}
+	}
+	var names []string
+	if err := s.db.WithContext(ctx).
+		Table("t_role").
+		Joins("JOIN t_user_role ON t_user_role.role_id = t_role.id").
+		Where("t_user_role.user_id = ?", userInfoID).
+		Pluck("t_role.role_name", &names).Error; err != nil {
+		slog.Warn("查询用户角色失败", "userInfoId", userInfoID, "error", err)
+	}
+	if len(names) == 0 {
+		return []string{constant.RoleUser}
+	}
+	return names
+}
+
 // Login 登录验证 (对标 Java LoginStrategy + TokenService)
 // Java逻辑: 登录成功后异步更新 t_user_auth 表的 ip_address, ip_source, last_login_time
 func (s *UserAuthService) Login(ctx context.Context, login vo.LoginVO, ipAddress string, ipSource string) (*dto.LoginVO, error) {
@@ -573,104 +593,6 @@ func (s *UserAuthService) ListUsers(ctx context.Context, cond dto.ConditionVO, p
 		Count:    count,
 		PageNum:  page.PageNum,
 		PageSize: page.PageSize,
-	}, nil
-}
-
-// QQLoginOrRegister QQ OAuth登录 (自动注册或关联账号)
-func (s *UserAuthService) QQLoginOrRegister(ctx context.Context, qqInfo vo.QQLoginVO) (*dto.LoginVO, error) {
-	var userAuth model.UserAuth
-
-	err := s.db.WithContext(ctx).
-		Where("username = ? AND login_type = ?", qqInfo.OpenID, 2). // 适配表结构，OpenID 存入 username
-		First(&userAuth).Error
-
-	if err == nil {
-		// 已有QQ绑定 → 直接登录
-		s.db.Preload("UserInfo").First(&userAuth, userAuth.ID)
-		token, _ := util.GenerateRandomString(32) // TODO: P0-6 替换JWT
-		
-		// 构造最后登录时间字符串 (ISO8601格式)
-		lastLoginTime := ""
-		if userAuth.LastLoginTime != nil {
-			lastLoginTime = userAuth.LastLoginTime.Format("2006-01-02T15:04:05")
-		}
-		
-		// 完全对标Java版: 返回完整用户信息
-		return &dto.LoginVO{
-			ID:            userAuth.ID,
-			UserInfoID:    userAuth.UserID,
-			Email:         userAuth.UserInfo.Email,
-			LoginType:     int(userAuth.LoginType),
-			Username:      userAuth.Username,
-			Nickname:      userAuth.UserInfo.Nickname,
-			Avatar:        userAuth.UserInfo.Avatar,
-			Intro:         userAuth.UserInfo.Intro,
-			Website:       userAuth.UserInfo.Website,
-			IsSubscribe:   userAuth.UserInfo.IsSubscribe,
-			IPAddress:     userAuth.IPAddress,
-			IPSource:      userAuth.IPSource,
-			LastLoginTime: lastLoginTime,
-			Token:         token,
-		}, nil
-	}
-
-	// 新QQ用户 → 自动注册
-	var user model.UserInfo
-	txErr := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		user = model.UserInfo{
-			Nickname: qqInfo.Nickname,
-			Avatar:   qqInfo.Avatar,
-		}
-		if err := tx.Create(&user).Error; err != nil {
-			return err
-		}
-
-		newAuth := model.UserAuth{
-			UserID:    user.ID,
-			LoginType: 2,
-		}
-		if err := tx.Create(&newAuth).Error; err != nil {
-			return err
-		}
-
-		// 默认角色
-		var defaultRole model.Role
-		if err := tx.Where("is_default = ?", 1).First(&defaultRole).Error; err == nil {
-			tx.Exec("INSERT INTO t_user_role(user_id, role_id) VALUES (?, ?)", user.ID, defaultRole.ID)
-		}
-
-		slog.Info("QQ用户注册成功", "user_id", user.ID, "openid", qqInfo.OpenID[:20]+"...")
-		return nil
-	})
-
-	if txErr != nil {
-		return nil, fmt.Errorf("QQ注册失败: %w", txErr)
-	}
-
-	token, _ := util.GenerateRandomString(32)
-	
-	// 构造最后登录时间字符串 (ISO8601格式)
-	lastLoginTime := ""
-	if userAuth.LastLoginTime != nil {
-		lastLoginTime = userAuth.LastLoginTime.Format("2006-01-02T15:04:05")
-	}
-	
-	// 完全对标Java版: 返回完整用户信息
-	return &dto.LoginVO{
-		ID:            userAuth.ID,
-		UserInfoID:    user.ID,
-		Email:         user.Email,
-		LoginType:     int(userAuth.LoginType),
-		Username:      userAuth.Username,
-		Nickname:      user.Nickname,
-		Avatar:        user.Avatar,
-		Intro:         user.Intro,
-		Website:       user.Website,
-		IsSubscribe:   user.IsSubscribe,
-		IPAddress:     userAuth.IPAddress,
-		IPSource:      userAuth.IPSource,
-		LastLoginTime: lastLoginTime,
-		Token:         token,
 	}, nil
 }
 

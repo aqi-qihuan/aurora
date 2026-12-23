@@ -166,7 +166,7 @@ func (h *PhotoHandler) SavePhotos(c *gin.Context) {
 		PhotoURLs  []string `json:"photoUrls" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -201,7 +201,7 @@ func (h *PhotoHandler) UpdatePhoto(c *gin.Context) {
 		PhotoName string `json:"photoName"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.UpdatePhoto(c.Request.Context(), body.ID, body.PhotoName); err != nil {
@@ -229,7 +229,7 @@ func (h *PhotoHandler) MovePhotosAlbum(c *gin.Context) {
 		PhotoIDs   []uint   `json:"photoIds" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -264,7 +264,7 @@ func (h *PhotoHandler) UpdatePhotoDelete(c *gin.Context) {
 		IsDelete int8   `json:"isDelete" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	if err := h.svc.UpdatePhotoDelete(c.Request.Context(), body.IDs, body.IsDelete); err != nil {

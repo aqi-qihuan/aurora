@@ -25,7 +25,7 @@
   </div>
 </template>
 <script lang="ts">
-import { defineComponent, onMounted, reactive, toRefs } from 'vue'
+import { defineComponent, onMounted, reactive, toRefs, watch } from 'vue'
 import Breadcrumb from '@/components/Breadcrumb.vue'
 import { ArticleCard } from '@/components/ArticleCard'
 import Paginator from '@/components/Paginator.vue'
@@ -52,6 +52,18 @@ export default defineComponent({
       reactiveData.tagName = route.query.tagName
       fetchArticles()
     })
+    // BUG-014：同一组件在标签间切换时参数变化不会重新触发 onMounted
+    watch(
+      () => route.params.tagId,
+      () => {
+        reactiveData.tagName = route.query.tagName
+        reactiveData.haveArticles = false
+        reactiveData.articles = []
+        pagination.current = 1
+        pagination.total = 0
+        fetchArticles()
+      }
+    )
     const fetchArticles = () => {
       reactiveData.haveArticles = false
       api

@@ -82,7 +82,7 @@ func (h *RoleHandler) ListUserRoles(c *gin.Context) {
 func (h *RoleHandler) SaveOrUpdate(c *gin.Context) {
 	var roleVO vo.RoleVO
 	if err := c.ShouldBindJSON(&roleVO); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 
@@ -182,7 +182,7 @@ func (h *RoleHandler) UpdateRoleMenu(c *gin.Context) {
 		MenuIDs []uint `json:"menuIds"`
 	}
 	if err := c.ShouldBindJSON(&body); err != nil {
-		util.ResponseError(c, errors.ErrInvalidParams.WithMsg(err.Error()))
+		bindParamError(c, err)
 		return
 	}
 	// 使用UpdateRole来更新菜单权限

@@ -97,7 +97,7 @@ func (h *FileHandler) UploadImage(c *gin.Context) {
 
 	markdown, err := h.svc.UploadMarkdownImage(c.Request.Context(), file)
 	if err != nil {
-		c.String(400, err.Error())
+		c.String(400, "图片上传失败")
 		return
 	}
 
