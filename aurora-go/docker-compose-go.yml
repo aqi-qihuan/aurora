@@ -1,4 +1,3 @@
-version: "3.8"
 services:
   mysql:
     # MySQL 8.4 LTS（8.0 全系 2026-04-30 EOL；8.4 支持至 ~2032）
@@ -158,7 +157,7 @@ services:
   # 镜像仅 ~5MB (alpine) vs Java ~80MB (JRE)
   # ============================================
   aurora-go:
-    image: alpine:3.22
+    image: alpine:3.25.1
     container_name: aurora-go
     environment:
       TZ: Asia/Shanghai
