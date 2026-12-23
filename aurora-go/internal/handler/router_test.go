@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -9,6 +10,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/aurora-go/aurora/internal/service"
+	"github.com/aurora-go/aurora/internal/vo"
 )
 
 // ===== 路由注册完整性测试 =====
@@ -147,5 +149,70 @@ func BenchmarkRouterRegistration(b *testing.B) {
 		r := gin.New()
 		router := newTestRouter()
 		router.RegisterRoutes(r)
+	}
+}
+
+// ===== 分类/标签 SaveOrUpdate 更新 ID 解析测试 =====
+
+func TestResolveUpdateID_PriorityAndFallback(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	cases := []struct {
+		name     string
+		url      string
+		paramVal string
+		bodyID   uint
+		want     uint
+		wantErr  bool
+	}{
+		{name: "body id only (前端编辑 POST body 带 id)", url: "/api/admin/categories", bodyID: 12, want: 12},
+		{name: "body id null/0 falls back to create", url: "/api/admin/categories", bodyID: 0, want: 0},
+		{name: "path param overrides body id", url: "/api/admin/categories/5", paramVal: "5", bodyID: 12, want: 5},
+		{name: "query id overrides body id when no path param", url: "/api/admin/categories?id=8", bodyID: 12, want: 8},
+		{name: "invalid path param id rejected", url: "/x/abc", paramVal: "abc", bodyID: 12, wantErr: true},
+		{name: "zero path param id rejected", url: "/x/0", paramVal: "0", bodyID: 12, wantErr: true},
+		{name: "invalid query id rejected", url: "/api/admin/categories?id=xyz", wantErr: true},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			w := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(w)
+			c.Request = httptest.NewRequest(http.MethodPost, tc.url, nil)
+			if tc.paramVal != "" {
+				c.Params = gin.Params{{Key: "id", Value: tc.paramVal}}
+			}
+			got, err := resolveUpdateID(c, tc.bodyID)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("expected error, got id=%d", got)
+				}
+				return
+			}
+			if err != nil || got != tc.want {
+				t.Fatalf("resolveUpdateID() = (%d, %v), want (%d, nil)", got, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestCategoryAndTagVO_JSONBindingIDNullAndValue(t *testing.T) {
+	var cvo vo.CategoryVO
+	if err := json.Unmarshal([]byte(`{"id":null,"categoryName":"Go"}`), &cvo); err != nil {
+		t.Fatalf("CategoryVO unmarshal id:null failed: %v", err)
+	}
+	if cvo.ID != 0 || cvo.CategoryName != "Go" {
+		t.Fatalf("unexpected CategoryVO for id:null: %+v", cvo)
+	}
+	if err := json.Unmarshal([]byte(`{"id":7,"categoryName":"Go"}`), &cvo); err != nil || cvo.ID != 7 {
+		t.Fatalf("CategoryVO unmarshal id:7 failed: %+v err=%v", cvo, err)
+	}
+
+	var tvo vo.TagVO
+	if err := json.Unmarshal([]byte(`{"id":null,"tagName":"Gin"}`), &tvo); err != nil || tvo.ID != 0 {
+		t.Fatalf("TagVO unmarshal id:null failed: %+v err=%v", tvo, err)
+	}
+	if err := json.Unmarshal([]byte(`{"id":9,"tagName":"Gin"}`), &tvo); err != nil || tvo.ID != 9 {
+		t.Fatalf("TagVO unmarshal id:9 failed: %+v err=%v", tvo, err)
 	}
 }

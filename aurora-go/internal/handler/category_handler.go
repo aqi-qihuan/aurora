@@ -100,15 +100,14 @@ func (h *CategoryHandler) SaveOrUpdate(c *gin.Context) {
 		return
 	}
 
-	idStr := c.Param("id")
-	if idStr != "" {
-		// 更新
-		id, err := strconv.ParseUint(idStr, 10, 64)
-		if err != nil {
-			util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的分类ID"))
-			return
-		}
-		if err := h.svc.UpdateCategory(c.Request.Context(), uint(id), categoryVO); err != nil {
+	id, err := resolveUpdateID(c, categoryVO.ID)
+	if err != nil {
+		util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的分类ID"))
+		return
+	}
+	if id > 0 {
+		// 更新（body id / query id / 路径参数 id 任一提供有效 ID 即视为更新）
+		if err := h.svc.UpdateCategory(c.Request.Context(), id, categoryVO); err != nil {
 			util.ResponseError(c, err)
 			return
 		}

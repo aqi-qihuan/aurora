@@ -172,14 +172,14 @@ func (h *TagHandler) SaveOrUpdate(c *gin.Context) {
 		return
 	}
 
-	idStr := c.Param("id")
-	if idStr != "" {
-		id, err := strconv.ParseUint(idStr, 10, 64)
-		if err != nil {
-			util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的标签ID"))
-			return
-		}
-		if err := h.svc.UpdateTag(c.Request.Context(), uint(id), tagVO); err != nil {
+	id, err := resolveUpdateID(c, tagVO.ID)
+	if err != nil {
+		util.ResponseError(c, errors.ErrInvalidParams.WithMsg("无效的标签ID"))
+		return
+	}
+	if id > 0 {
+		// 更新（body id / query id / 路径参数 id 任一提供有效 ID 即视为更新）
+		if err := h.svc.UpdateTag(c.Request.Context(), id, tagVO); err != nil {
 			util.ResponseError(c, err)
 			return
 		}
