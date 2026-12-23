@@ -3,11 +3,14 @@ package email
 import (
 	"bytes"
 	"crypto/tls"
+	"encoding/base64"
 	"fmt"
 	"html/template"
 	"log/slog"
 	"net/smtp"
+	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/aurora-go/aurora/internal/config"
 )
@@ -96,22 +99,71 @@ func (s *EmailService) SendVerificationCode(toEmail string, code string) error {
 	return s.send(toEmail, "[Aurora] 邮箱验证码 - 请勿泄露给他人", body)
 }
 
+// encodeRFC2047 按 RFC 2047 对非 ASCII 邮件头做 Base64 编码，避免中文/emoji 主题在邮件客户端中乱码
+// 同时将 CRLF/控制换行剔除以防邮件头注入；超长标题拆分为多个 <=76 字符的 encoded-word
+func encodeRFC2047(s string) string {
+	s = strings.TrimSpace(strings.Map(func(r rune) rune {
+		if r == '\r' || r == '\n' || r == 0 {
+			return -1
+		}
+		return r
+	}, s))
+	asciiOnly := true
+	for i := 0; i < len(s); i++ {
+		if s[i] >= 0x7F || s[i] < 0x20 {
+			asciiOnly = false
+			break
+		}
+	}
+	if asciiOnly {
+		return s
+	}
+
+	const maxRawBytes = 30 // base64 后 40 字符 + 包装 12 字符 = 52 字符，满足 <=76 限制
+	var parts []string
+	buf := make([]byte, 0, maxRawBytes)
+	flush := func() {
+		if len(buf) > 0 {
+			parts = append(parts, "=?UTF-8?B?"+base64.StdEncoding.EncodeToString(buf)+"?=")
+			buf = buf[:0]
+		}
+	}
+	for i := 0; i < len(s); {
+		_, w := utf8.DecodeRuneInString(s[i:])
+		if len(buf)+w > maxRawBytes {
+			flush()
+		}
+		buf = append(buf, s[i:i+w]...)
+		i += w
+	}
+	flush()
+	return strings.Join(parts, " ")
+}
+
 // send 底层SMTP发送方法
 // 对标 Java Spring Mail: 支持 SSL（端口465）和 STARTTLS（端口587/25）
 func (s *EmailService) send(toEmail string, subject string, htmlBody string) error {
-	headers := make(map[string]string)
-	headers["From"] = s.from
-	headers["To"] = toEmail
-	headers["Subject"] = subject
-	headers["MIME-Version"] = "1.0"
-	headers["Content-Type"] = `text/html; charset="UTF-8"`
-	headers["Date"] = time.Now().Format(time.RFC1123)
+	from := s.from
+	if at := strings.LastIndex(from, "<"); at > 0 {
+		// 对发件人显示名称做 RFC 2047 编码（若含非 ASCII），邮箱地址保持不变
+		name := strings.TrimSpace(from[:at])
+		addr := from[at:]
+		from = encodeRFC2047(name) + addr
+	}
+
+	headers := []string{
+		"From: " + from,
+		"To: " + toEmail,
+		"Subject: " + encodeRFC2047(subject),
+		"MIME-Version: 1.0",
+		`Content-Type: text/html; charset="UTF-8"`,
+		"Content-Transfer-Encoding: 8bit",
+		"Date: " + time.Now().Format("Mon, 02 Jan 2006 15:04:05 -0700"),
+	}
 
 	var msg bytes.Buffer
-	for k, v := range headers {
-		msg.WriteString(k)
-		msg.WriteString(": ")
-		msg.WriteString(v)
+	for _, h := range headers {
+		msg.WriteString(h)
 		msg.WriteString("\r\n")
 	}
 	msg.WriteString("\r\n") // header/body分隔符
