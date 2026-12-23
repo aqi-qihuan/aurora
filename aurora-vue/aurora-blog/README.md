@@ -25,8 +25,8 @@
 
 ### 前置条件
 
-- **Node.js** >= 22.0.0（推荐 v24.15.0）
-- **npm** >= 9.0.0
+- **Node.js** >= 26.14.0（推荐 v26.14.0，以 `package.json` `engines` 为准）
+- **npm** >= 11.21.3
 - **Git**
 - **Aurora 后端服务**（需要 `aurora-go` 或 `aurora-springboot` 后端运行）
 
@@ -38,14 +38,14 @@
 # Windows 安装 nvm
 # 下载并安装 nvm-windows: https://github.com/coreybutler/nvm-windows/releases
 
-# 安装 Node.js v24.15.0
-nvm install 24.15.0
+# 安装 Node.js v26.14.0
+nvm install 26.14.0
 
-# 切换到 v24.15.0
-nvm use 24.15.0
+# 切换到 v26.14.0
+nvm use 26.14.0
 
 # 验证版本
-node -v  # v24.15.0
+node -v  # v26.14.0
 npm -v   # 对应版本
 ```
 
@@ -73,35 +73,21 @@ pnpm install
 
 2. **可选依赖**: `@rolldown/binding-win32-x64-msvc` 是 Vite 8 (Rolldown) 的 native binding，Windows 系统会自动安装。
 
-#### 4. 配置环境变量
+#### 4. 配置后端连接与站点参数
 
-创建 `.env.local` 文件（不要提交到 Git）：
+本项目 API 请求统一走相对路径 **`/api`**（代码中只使用 `import.meta.env` 的 `BASE_URL` / `DEV` / `PROD`），**不读取** `VITE_AURORA_PATH`、`VITE_SITE_TITLE` 或 `VITE_API_BASE_URL` 之类的环境变量——因此**不需要为 API 地址创建 `.env.local`**。
 
-```bash
-# 复制示例文件（如果有的话）
-cp .env.example .env.local
+开发环境如何把 `/api` 转发到后端：
 
-# 或手动创建 .env.local
-```
+- 修改 `vite.config.ts` 中的 `server.proxy['/api'].target`（仓库默认是 `'https://www.aqi125.cn'`，即本地开发直连线上接口）。
+- 若要联调本地启动的 `aurora-go`，把它改成 `'http://127.0.0.1:8080'`（保持 `changeOrigin: true`），保存后重启 `npm run dev`。
 
-**.env.local 配置示例：**
+可修改的业务配置文件：
 
-```ini
-# API 基础路径（后端服务地址）
-VITE_AURORA_PATH=http://localhost:8080
-
-# 网站标题
-VITE_SITE_TITLE=Aurora Blog
-
-# 其他配置...
-```
-
-**环境变量说明：**
-
-| 变量名 | 说明 | 默认值 |
-|--------|------|--------|
-| `VITE_AURORA_PATH` | 后端 API 地址 | `http://localhost:8080` |
-| `VITE_SITE_TITLE` | 网站标题 | `Aurora Blog` |
+- **`src/config/config.ts`**：
+  - `qqLogin.QQ_APP_ID`、`qqLogin.QQ_REDIRECT_URI`：QQ 互联登录 APPID 与回调地址（改动时同步修改根目录 `index.html` 中 `qc_jssdk.js` 的 `data-redirecturi` 参数）。
+  - `routes`：顶部导航菜单的路由名称、路径与中英日三语文案。
+- **站点名称、Logo、作者头像、社交链接、公告**：存储在后端数据库，通过管理后台「网站配置」在线修改，前台启动时调用 `GET /api/website/config` 获取。
 
 #### 5. 启动后端服务
 
@@ -136,35 +122,30 @@ npm run dev
 
 ### 基础命令
 
-#### 开发模式
+以 `package.json` 中真实 `scripts` 为准（Vite 项目，**没有**旧 Vue CLI 的 `npm run serve`）：
+
+| 命令 | 实际执行 | 说明 |
+|:-----|:---------|:-----|
+| `npm run dev` | `vite` | 启动开发服务器（默认 http://localhost:5173，带 `/api` 代理） |
+| `npm run build` | `vite build` | 生产构建，输出到 `dist/`（使用 Vite 8 / Rolldown 构建） |
+| `npm run preview` | `vite preview` | 本地预览 `dist/` 构建产物（注意 `preview.proxy` 若未单独配置默认沿用 `server.proxy`） |
+| `npm run deploy` | `node deploy.js` | ⚠️ **历史遗留脚本，当前生产勿用**（硬编码 SSH 删除 `/usr/local/vue/blog` 并使用 `VUE_APP_*` 变量） |
 
 ```bash
+# 安装依赖（Node >=26.14.0，npm >=11.21.3；postinstall 会自动执行 node patch-cytoscape.cjs）
+npm ci
+
+# 开发调试
 npm run dev
-```
 
-启动后访问: http://localhost:5173
-
-#### 生产构建
-
-```bash
+# 生产构建（构建前无需配 API 地址，产物请求相对 /api）
 npm run build
-```
 
-构建产物将输出到 `dist/` 目录。
-
-#### 预览生产构建
-
-```bash
+# 预览构建产物
 npm run preview
 ```
 
-#### 部署
-
-```bash
-npm run deploy
-```
-
-使用 `deploy.js` 脚本进行自动化部署（需要配置 `.env.local` 中的服务器信息）。
+**部署到当前生产环境（`aurora-nginx` bind mount）**：把 `dist/` 打成 `.tar.gz` 上传服务器（或经 GitHub Release 中转校验 SHA256），备份到 `/tmp` 后**原地清空 `/opt/aurora/vue/blog` 目录内容（`find ... -mindepth 1 -delete`，切勿删除目录本身改变 bind mount inode）**再解压，恢复 `chown -R ubuntu:ubuntu`，无需重启 Nginx，浏览器强刷即可。完整可复制脚本见仓库根目录 `项目部署文档.md` 的 **5.3 节** 与 **第 10 章**。
 
 ### 实际使用示例
 
@@ -240,27 +221,32 @@ console.log(greeting);
 [^1]: 这是脚注的内容。
 ````
 
-#### 3. 自定义主题
+#### 3. 自定义主题（Token 设计体系）
 
-编辑 `src/styles/` 目录下的样式文件，或修改 `tailwind.config.cjs` 自定义主题色：
+自 2026-12 审美统一后，前台采用 **Aurora Neon Tech** Token 体系，主题变量统一写在 **`src/styles/theme-variables.scss`** 的 `.theme-light` 与 `.theme-dark` 中（作用在 `body` 元素上）：
 
-```javascript
-// tailwind.config.cjs
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        // 自定义颜色
-        primary: '#your-color',
-        secondary: '#your-secondary-color',
-      },
-      fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-      }
-    }
-  }
-}
-```
+| Token | 作用 | 浅色值 / 深色值（默认） |
+|:------|:-----|:------------------------|
+| `--main-gradient`（在 `:root`） | 品牌主渐变（横幅/Logo/激活胶囊背景） | `linear-gradient(130deg, #24c6dc, #5433ff 41.07%, #ff0099 76.05%)` |
+| `--text-accent` | 主文字/交互强调色 | `#0e9bb8` / `#24c6dc` |
+| `--text-accent-rgb` | 强调色 RGB 分量（供 `rgba(var(--text-accent-rgb), α)` 使用） | `14, 155, 184` / `36, 198, 220` |
+| `--text-sub-accent` | 次级强调色（紫） | `#5433ff` / `#d946ef` |
+| `--text-a` / `--text-a-hover` | 链接常态 / 悬停色 | 浅 `#0e9bb8`/`#0b7f96`；深 `#24c6dc`/`#6be2f2` |
+| `--accent-contrast` | 实心强调色按钮上的文字色 | `#ffffff` / `#06222b` |
+| `--accent-soft` / `--accent-glow` | 浅强调底色 / 强调光晕 | 配套 `rgba(...)` |
+| `--card-border` / `--card-shadow` / `--card-shadow-hover` | 卡片边框与常态/悬停阴影 | 明暗两套分别调校 |
+| `--glass-bg` / `--glass-blur` / `--glass-border` | 玻璃拟态背景与模糊 | 明暗两套 |
+| `--radius-card` / `--radius-control`（`:root`） | 大卡片圆角 `16px` / 内嵌块与控件圆角 `10px` | 同左 |
+
+**改主题色的正确做法**：
+
+1. 在 `theme-variables.scss` 同步修改 `.theme-light` 和 `.theme-dark` 中的相关 Token；如果改了 `--text-accent` 的色值，**务必同时修改配套的 `--text-accent-rgb`、`--accent-soft`、`--accent-glow`、`--text-a`**，否则边框光晕和新颜色不一致。
+2. 主题类切换机制：`appStore.initializeTheme` / `toggleTheme` 会在 `document.body` 上切换 `theme-light` / `theme-dark` 类，并用 `js-cookie` 把 `theme` 写入 cookie（默认 `theme-dark`），下次打开按 cookie 恢复。
+3. Tailwind 颜色类已映射到上述 CSS 变量（见 `tailwind.config.cjs`），写模板优先使用这些主题工具类而非硬编码颜色：
+   - `text-ob`（`var(--text-accent)`）、`text-ob-secondary`（`var(--text-sub-accent)`）、`text-ob-bright`（`var(--text-bright)`）、`text-ob-dim`（`var(--text-dim)`）、`text-ob-normal`（`var(--text-normal)`）；
+   - `bg-ob-deep-800`（`var(--background-secondary)`，卡片底）、`bg-ob-deep-900`（`var(--background-primary)`，页面底）；
+   - `shadow-ob`（`var(--accent-shadow)`）。
+4. **不要**在 `App.vue` 里往 `cssVariables` 写回 `--text-accent` 局部覆盖（该 computed 现在刻意返回 `{}`）：只在容器注入会让 teleport 到 `body` 的搜索/登录弹窗落回全局默认色，造成“页面内青、弹窗里金色”的分裂。
 
 #### 4. 配置国际化
 
@@ -358,71 +344,65 @@ const fetchData = async () => {
 
 ## 📁 项目结构
 
+按仓库真实目录整理的核心结构：
+
 ```
 aurora-blog/
-├── public/                      # 静态资源
-│   ├── favicon.ico            # 网站图标
-│   ├── aurora-logo.html      # Logo 页面
-│   └── http-client.env.json  # HTTP 客户端环境配置
-├── src/                       # 源代码
-│   ├── api/                  # API 接口
-│   ├── assets/              # 项目资源文件
-│   ├── components/          # 通用组件
-│   │   ├── ArticleCard/    # 文章卡片组件
-│   │   ├── Comment/        # 评论组件
-│   │   ├── Feature/        # 功能特性组件
-│   │   └── ...            # 其他组件
-│   ├── config/             # 配置文件
-│   ├── icons/              # SVG 图标
-│   ├── locales/            # 国际化文件
-│   ├── plugins/            # 插件配置
-│   ├── router/             # 路由配置
-│   │   ├── guard/         # 路由守卫
-│   │   └── index.ts       # 路由定义
-│   ├── stores/             # Pinia 状态管理
-│   ├── styles/             # 全局样式
-│   ├── utils/              # 工具函数
-│   ├── views/              # 页面视图
-│   │   ├── Home.vue       # 首页
-│   │   ├── Article.vue    # 文章详情
-│   │   ├── ArticleList.vue # 文章列表
-│   │   ├── Archives.vue   # 归档页面
-│   │   ├── Tags.vue       # 标签页面
-│   │   ├── About.vue      # 关于页面
-│   │   ├── FriendLink.vue # 友链页面
-│   │   ├── Photos.vue     # 相册页面
-│   │   ├── Talk.vue       # 说说页面
-│   │   ├── TalkList.vue   # 说说列表
-│   │   ├── Message.vue    # 留言板
-│   │   └── 404.vue       # 404 页面
-│   ├── App.vue             # 根组件
-│   ├── main.ts             # 入口文件
-│   ├── auto-imports.d.ts  # 自动导入类型声明
-│   ├── components.d.ts     # 组件类型声明
-│   ├── env.d.ts           # 环境类型声明
-│   └── shims-vue.d.ts    # Vue 类型声明
-├── index.html               # HTML 模板
-├── package.json             # 项目配置
-├── vite.config.ts          # Vite 配置
-├── tsconfig.json           # TypeScript 配置
-├── tailwind.config.cjs     # Tailwind CSS 配置
-├── postcss.config.cjs      # PostCSS 配置
-├── patch-cytoscape.js      # Cytoscape 补丁脚本
-├── deploy.js               # 部署脚本
-└── .workbuddy/            # WorkBuddy 工作区
+├── index.html                   # Vite 入口 HTML（项目根目录，含 QQ qc_jssdk.js 等外部脚本）
+├── vite.config.ts               # Vite 8 配置（插件、alias、manualChunks、/api 代理）
+├── tailwind.config.cjs          # Tailwind 3 配置（ob-* 颜色映射到主题 CSS 变量）
+├── package.json                 # engines: node >=26.14.0, npm >=11.21.3
+├── deploy.js                    # ⚠️ 历史遗留 scp 脚本（勿用于当前生产）
+└── src/
+    ├── main.ts                  # 应用入口（按 normalize -> EP CSS -> 自定义 index.scss 顺序引入样式）
+    ├── App.vue                  # 根组件（主题 body 类、横幅 .app-banner、移动端抽屉壳、全局弹窗样式）
+    ├── api/
+    │   └── api.ts               # 全部 REST 接口封装（axios 请求相对 /api）
+    ├── assets/                  # 静态图片等资源（含 default-cover.jpg 兜底封面）
+    ├── components/              # 业务与公共组件（按功能分子目录）
+    │   ├── Header/src/          # 顶栏 Logo、导航、Controls.vue（登录/QQ/搜索/密码弹窗）、Navigation.vue
+    │   ├── Sidebar/src/         # 侧栏 Profile、RecentComment、TagBox、Navigator、Notice、WebsiteInfo
+    │   ├── Article/             # 文章详情子组件、ArticleCard（在 ArticleCard/src）
+    │   ├── Comment/src/         # 评论列表、表单、回复项
+    │   ├── Tag/src/             # TagList、TagItem 标签胶囊
+    │   ├── Portfolio/src/       # 作品集与 PortfolioCard（已统一主题 Token）
+    │   ├── ToggleSwitch/        # Toggle.vue 开关、ThemeToggle.vue 深浅切换
+    │   ├── ArticleFooter.vue / CopyrightStatement.vue / Reward.vue
+    │   ├── SearchModel.vue / UserCenter.vue / MobileMenu.vue / AuroraNavigator.vue / Dia.vue / Sticky.vue
+    │   └── ...
+    ├── config/
+    │   └── config.ts            # qqLogin 配置与前台导航 routes 定义
+    ├── icons/                   # SVG 图标源文件（由 vite-plugin-svg-icons 打包为 sprite）
+    ├── locales/                 # vue-i18n 多语言包（cn / en / ja）
+    ├── router/
+    │   ├── index.ts             # 路由表（/, /articles/:articleId, /talks, /archives, /article-list/:tagId, /tags, /about, /message, /friends, /photos/:albumId, /oauth/login/qq 等）
+    │   └── guard.ts             # 路由守卫
+    ├── stores/                  # Pinia stores（app.ts 主题与站点配置、user.ts 登录态与文章凭证、common.ts 移动端标记等）
+    ├── styles/
+    │   ├── theme-variables.scss # 【核心】Aurora Neon Tech 主题 Token（.theme-light / .theme-dark）、.tab 胶囊、全局链接
+    │   ├── index.scss           # 全局基础样式与滚动条 Token 色
+    │   ├── transitions.scss     # 过渡动画
+    │   ├── prism-aurora-future.css # 唯一代码高亮主题（变量前缀 --prism-）
+    │   └── components/          # article.scss（文章卡、正文 .post-html、TOC #toc1/#toc2、.inner-page-base）、sidebar-box.scss、search-modal.scss 等
+    ├── utils/                   # markdown.ts、aurora-dia/（自定义弹层指令/工具）、mitt.ts、validate.ts
+    └── views/                   # Home.vue、Article.vue、ArticleList.vue、Tags.vue、Archives.vue、TalkList.vue、Talk.vue、About.vue、Message.vue、FriendLink.vue、Photos.vue、404.vue、Oauth 等
 ```
 
 ## ⚙️ 配置
 
 ### Vite 配置
 
-项目使用 Vite 8.0.12，配置文件位于 `vite.config.ts`，主要配置包括：
+项目使用 Vite 8（Rolldown 内核），配置文件为 `vite.config.ts`，实际启用的配置如下：
 
-- **@vitejs/plugin-vue** - Vue 3 支持
-- **vite-plugin-prismjs** - Prism.js 代码高亮
-- **vite-plugin-svg-icons** - SVG 图标集成
-- **unplugin-auto-import** - API 自动导入
-- **unplugin-vue-components** - 组件自动导入
+- **插件**：
+  - `@vitejs/plugin-vue`：Vue 3 SFC 支持。
+  - `unplugin-auto-import`：**只自动导入** `vue`、`vue-router`、`pinia` 的 Composition API 函数（如 `ref`、`computed`、`watch`、`useRouter`），生成类型声明到 `src/auto-imports.d.ts`。**没有启用组件自动导入**，组件在模板中使用时必须显式 `import` 或全局注册（`components/index.ts` 或手动注册）。
+  - `vite-plugin-svg-icons`：扫描 `src/icons/svg` 生成 SVG symbol sprite，symbol id 格式 `icon-[name]`，注入到 `body-last`，供 `<svg-icon icon-class="...">` 使用。
+- **UMD 兼容**：`define: { global: 'globalThis' }` 解决 `tocbot`、`prismjs` 等 UMD 包在 ESM 浏览器环境下找不到 `global` 的问题（勿删）。
+- **路径别名**：`@` 指向 `src/`，`dedupe: ['vue']` 保证 `vue-i18n` 共用同一个 Vue 实例。
+- **代码分包 `manualChunks`**：将 Vue 核心、Pinia、Router、i18n、Element Plus、Markdown/Prism、Tocbot、Axios 及第三方库拆成独立 vendor chunk。
+- **代理 `/api`**：`server.proxy['/api']` 默认代理到 `https://www.aqi125.cn`（`changeOrigin: true`），本地联调改这里。
+- **代码高亮**：Prism 是在 `Article.vue` / `About.vue` 中 `import Prism from 'prismjs'` 并引入 `@/styles/prism-aurora-future.css`（不是 `vite-plugin-prismjs` 插件）。全局 `main.ts` **不再引入**默认的 `prismjs/themes/prism.css`，避免白底主题覆盖深色代码块；`prism-aurora-future.css` 的 `:root` 变量均已加 `--prism-` 前缀防止污染全局 `--cyan`/`--purple`/`--background`。
 
 ### TypeScript 配置
 
@@ -489,27 +469,44 @@ Tailwind CSS 3.4.19 配置位于 `tailwind.config.cjs`，可自定义主题、�
 
 ### 添加新页面
 
-1. 在 `src/views/` 创建 Vue 组件
-2. 在 `src/router/index.ts` 添加路由
-3. 如需保护路由，在 `src/router/guard/` 配置路由守卫
+1. 在 `src/views/` 创建 Vue 组件（`<script lang="ts">` + SCSS 或 Tailwind）。
+2. 在 `src/router/index.ts` 注册路由，并在 `src/config/config.ts` 的 `routes`（若是顶部导航页）与后端网站菜单/多语言文案中同步入口。
+3. 路由守卫在 `src/router/guard.ts`；加密或登录态逻辑不要绕过 `userStore`。
+4. **若新增的是单段英文路由**（如 `/works`），且生产 Nginx 配置了根域短链正则 `^/[0-9a-zA-Z]+$`，需同步把该路径加入 Nginx 的 SPA 路由白名单正则（见 `aurora-go/docs/ops/nginx.conf.server`），否则刷新会被短链拦截。
 
 ### 添加新组件
 
-1. 在 `src/components/` 创建组件
-2. 组件会自动导入（unplugin-vue-components）
-3. 如需在多个页面使用，确保组件名称唯一
+1. 在 `src/components/` 下按功能目录创建组件（目录组件配 `index.ts` 导出，参考 `Sidebar`、`Tag` 等现有写法）。
+2. **本项目没有启用 `unplugin-vue-components`**：在页面中使用必须显式 `import`，或在入口做全局注册，不要假设写标签名就会自动解析。
+3. 样式优先使用主题 Token / Tailwind `ob-*` 变量类；图标使用 `<svg-icon icon-class="svg文件名" />`。
 
-### 添加 API 接口
+### 添加与修改 API 接口
 
-1. 在 `src/api/` 创建 API 文件
-2. 使用 Axios 封装的请求函数
-3. API 会自动导入（unplugin-auto-import）
+1. 统一在 **`src/api/api.ts`** 的默认导出对象中添加方法（`import api from '@/api/api'` 在页面/store 中调用，不是按文件分散的 API 模块，也不会被 `unplugin-auto-import` 自动导入）。
+2. 使用相对路径 `'/api/...'` 请求后端（例如 `axios.get('/api/articles/all', { params })`）。
+3. 涉及用户登录态或加密文章的接口按需带 header；受保护文章详情调用 `api.getArticeById(articleId, accessToken)`，会自动附带 **`X-Article-Access-Token`** 请求头。
+4. 后端分页响应数组字段为 **`records`**，业务成功/失败优先判断 **`flag`**（失败时后端 JSON `code` 为 `0`、`message` 为提示文字）。
 
-### 状态管理
+### 状态管理与本地凭证
 
-1. 在 `src/stores/` 创建 Pinia store
-2. 使用 `pinia-plugin-persistedstate` 实现状态持久化
-3. Store 会自动导入
+- Store 位于 `src/stores/`（`app.ts` 主题/网站配置/统计数、`user.ts` 登录用户信息、`articleTokens` 与已解锁文章 ID `accessArticles`、`common.ts` 是否移动端 `isMobile` 与横幅图、`search.ts` 搜索等）。使用时显式 `import { useXxxStore } from '@/stores/xxx'`。
+- `user.ts` 的 `accessArticles`（无密码时快速判断本机已验证过的文章）配合 `articleTokens` 一起决定前端是否携带 `X-Article-Access-Token`；服务端仍会独立做 HMAC 签名校验，前端状态只是体验层缓存。
+- 主题保存在 cookie `theme`（`theme-light` / `theme-dark`，7 天有效）。
+
+### 样式与防回归约束（必看）
+
+以下每一条都是线上真实踩坑后沉淀的规则，改样式时请遵守：
+
+1. **Token 同源**：颜色/边框/圆角/阴影变量定义在 `theme-variables.scss` 的 `.theme-light` / `.theme-dark`（挂在 `body`）。弹窗、抽屉、下拉菜单会 teleport 到 `body`，只有在 `body` 上定义它们才能拿到正确主题色。
+2. **严禁 scoped 内裸 `:global` 污染全局**：在 `<style scoped>` 中写 `:global(html:not(.dark)) ...` 会被编译出裸全局选择器污染 `html` 背景；需要按主题覆盖时写 `.theme-light .my-card { ... }`（编译后仍带 `[data-v-xxx]` 限定作用域）。
+3. **深度选择器写 `:deep()` 不写 `::deep()`**：Vue 3 不编译 `::deep`，浏览器会把它当非法伪元素忽略。
+4. **移动端宽度防撑爆（Grid/Flex `min-width: auto` 陷阱）**：卡片网格列给 `grid-cols-1`（即 `minmax(0,1fr)`）或在网格/弹性子项加 `min-width: 0`；摘要与长文本用 `overflow-wrap: anywhere`（参与 min-content 收缩，长 URL 不会撑宽布局视口）+ `word-break: normal`，不要用 `word-break: break-all` 把正常英文单词从中间切碎。曾因去掉 `break-all` 后未加 `min-width:0`/`anywhere` 导致移动端布局视口被撑到 944px。
+5. **折叠标签栏 `.tab` 结构**：折叠态用 `flex-wrap: nowrap` 保持单行居中（56px 高），只有 `.expanded-tab` 才允许 `flex-wrap: wrap` + `height: auto`；激活背景渐变放在 `li.active` 上，`span`/`b` 背景透明文字白色，不要给 `span` 单独刷渐变。
+6. **既有防回归修复勿删**：
+   - `ArticleList.vue` 中 `watch(() => route.params.tagId, ...)`（保证在同一标签列表页切换不同标签时重新拉取数据）；
+   - `Sticky.vue`、`App.vue`、`SearchModel.vue`、`utils/aurora-dia/index.ts` 中对 `getBoundingClientRect` 结果的判空守卫；
+   - 内页底板使用 `.inner-page-base` + `p-5 md:p-8 lg:px-12 lg:py-12`（不要回退成 `px-14 py-16` 挤压手机屏）。
+7. **Element Plus 2.14 组件规范**：自定义弹窗类名直接写 `class="..."`（如 `class="auth-dialog"`），不要写已移除的 `custom-class`；当类名直接挂在 `el-dialog` 根节点上时，全局样式应写 `.el-dialog.auth-dialog`（同一元素），而写 `.auth-dialog .el-dialog`（后代选择器）匹配不到它自己。
 
 ## 🤝 贡献指南
 
@@ -635,13 +632,19 @@ Closes #123
    npm run build
    ```
 
-### 测试指南
+### 测试与浏览器冒烟指南
 
-目前项目尚未集成自动化测试，计划中的测试框架：
+博客前台当前未配置 Vitest 单元测试脚本（后台 `aurora-admin-v3` 有 51 项 Vitest 测试），质量验证主要依赖构建检查与浏览器 E2E 冒烟：
 
-- **Vitest** - 单元测试
-- **@vue/test-utils** - 组件测试
-- **Playwright** - E2E 测试
+1. **构建检查**：Node 26.14.0 环境下执行 `npm run build`（要求 0 编译报错）。
+2. **本地构建联调**：`npm run preview`（确认 `/api` 代理可达）或静态服务挂 `dist/` 并反向代理 `/api` 到后端。
+3. **Playwright 浏览器实测重点（桌面 1440×900 与移动 375×812，深浅双主题）**：
+   - 首页 `/`、文章 `/articles/:id`、标签 `/tags`、归档 `/archives`、说说 `/talks`、关于 `/about`、友链 `/friends`、留言 `/message` 均无页面横向溢出；移动端同时检查 `document.documentElement.clientWidth === 375`（确认布局视口没有被撑宽）。
+   - 搜索弹窗：能输入关键词并返回真实结果，边框/高亮色跟随 `--text-accent`，`<mark>` 高亮不为浏览器默认黄色，无金色阴影。
+   - 登录弹窗：`.el-dialog.auth-dialog` 圆角 `16px`、主按钮为 `--text-accent` 且无金色 hover 阴影。
+   - 标签列表切换：在 `/article-list/:tagId` 内切换不同标签会重新请求 `/api/articles/tagId` 并刷新列表。
+   - 加密文章：输对密码后请求 `GET /api/articles/:id` 带上了 `X-Article-Access-Token` 且正文完整显示；代码块 `pre` 为深色圆角容器无白底冲突。
+   - 移动端：悬浮导航球可点开移动抽屉菜单，语言切换按钮激活态文字清晰可读。
 
 ### 文档贡献
 
@@ -662,6 +665,12 @@ Closes #123
 
 ### 最新版本
 
+- **2026-12 全链路修复与移动端/视觉统一上线**（Node 26.14.0 基线）：
+  - 加密文章改用后端 HMAC 短时凭证（`POST /api/articles/access` + 请求头 `X-Article-Access-Token` + `userStore.articleTokens`），正文安全由后端强制把关。
+  - 修复标签列表参数变化不刷新（`watch tagId`）、多处 DOM `getBoundingClientRect` 判空守卫、首页作品卡 scoped `:global` 污染 html 背景。
+  - 主题 Token 全面统一到 `theme-variables.scss` 的 `.theme-light`/`.theme-dark`：消灭弹窗金色回退、修复 `--text-dim` 对比度、补齐 `--text-accent-rgb` 等缺失变量；代码高亮统一为带 `--prism-` 前缀的 `prism-aurora-future.css`。
+  - 作品卡 `PortfolioCard`、打赏 `Reward`、搜索弹窗、个人中心弹窗、Tag/Profile/Social/Footer/404 组件视觉收敛到统一圆角/阴影/排版阶梯；内页底板改为响应式 `p-5 md:p-8 lg:px-12 lg:py-12`。
+  - 修复移动端布局视口被 Grid 长文本撑宽到 944px 的问题（`min-width:0` + `overflow-wrap:anywhere`），精选卡在浅色下补齐深色压暗层保证白字可读；折叠 Tab 栏改为折叠 `nowrap`、展开 `wrap` 精确居中。
 - **Vite 8.0.12** - 升级到 Vite 8 (Rolldown)，构建速度提升 60%
 - **Vue 3.5.34** - 最新稳定版 Vue 3
 - **Element Plus 2.14.0** - 最新 UI 组件库
@@ -679,9 +688,9 @@ Closes #123
 # 检查 Node.js 版本
 node -v
 
-# 如果版本低于 22.0.0，使用 nvm 安装推荐版本
-nvm install 24.15.0
-nvm use 24.15.0
+# 如果版本低于 26.14.0，使用 nvm 安装推荐版本（engines 要求 >=26.14.0）
+nvm install 26.14.0
+nvm use 26.14.0
 ```
 
 ### 依赖安装失败
@@ -771,21 +780,7 @@ npm install -D rollup-plugin-visualizer
 
 ### Q: 如何自定义主题颜色？
 
-**A**: 编辑 `tailwind.config.cjs`，在 `theme.extend.colors` 中添加自定义颜色：
-
-```javascript
-// tailwind.config.cjs
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        primary: '#your-color',
-        secondary: '#your-secondary-color',
-      }
-    }
-  }
-}
-```
+**A**: 修改 `src/styles/theme-variables.scss` 中 `.theme-light` / `.theme-dark` 的主题 Token（推荐调整 `--text-accent`、`--text-accent-rgb`、`--accent-soft`、`--text-a` 与 `--main-gradient` 品牌渐变），不要再只改 `tailwind.config.cjs`（那里的 `ob-*` 颜色本来就映射到 CSS 变量，改 Tailwind 静态 hex 不会驱动弹窗和 CSS 变量类组件）。完整 Token 表见上文「自定义主题」小节。
 
 ### Q: 如何添加新的页面？
 

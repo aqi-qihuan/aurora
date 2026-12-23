@@ -1,8 +1,9 @@
 <div align="center">
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.0--M4-6DB33F?style=for-the-badge&logo=springboot)
 ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8?style=for-the-badge&logo=go)
+![Node](https://img.shields.io/badge/Node.js-26.14-339933?style=for-the-badge&logo=node.js)
 ![JDK](https://img.shields.io/badge/JDK-25-ED8B00?style=for-the-badge&logo=openjdk)
-![Vue](https://img.shields.io/badge/Vue-3.4-4FC08D?style=for-the-badge&logo=vue.js)
+![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?style=for-the-badge&logo=vue.js)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4_LTS-4479A1?style=for-the-badge&logo=mysql)
 ![Redis](https://img.shields.io/badge/Redis-8.x-DC382D?style=for-the-badge&logo=redis)
 ![Elasticsearch](https://img.shields.io/badge/ES-9.5-FEC514?style=for-the-badge&logo=elasticsearch)
@@ -61,12 +62,17 @@
 ## 🏗️ 项目结构
 
 ```
-aurora-master/
-├── aurora-springboot/       ☕ Java 后端（主力版本）
-├── aurora-go/               🐹 Go 后端（轻量版本，可替换 Spring Boot）
+aurora/
+├── aurora-go/               🐹 Go 后端（当前生产主力版本，Go 1.27.5）
+│   ├── internal/            # handler / service / middleware / scheduler / strategy
+│   ├── configs/             # config.yaml / config.example.yaml
+│   ├── docs/                # API.md、运维手册、docs/ops/nginx.conf.server
+│   └── docker-compose-go.yml # Docker Compose 编排文件（生产对应 /opt/aurora/docker-compose-go.yml）
+├── aurora-springboot/       ☕ Java Spring Boot 后端（历史/备选实现，当前生产未运行）
 ├── aurora-vue/
-│   ├── aurora-blog/         🏠 前台（用户端）
-│   └── aurora-admin-v3/     ⚙️ 后台（管理端，Vue 3 重写）
+│   ├── aurora-blog/         🏠 前台（Vue 3.5 + Vite 8 + Tailwind 3）
+│   └── aurora-admin-v3/     ⚙️ 后台（Vue 3.5 + Element Plus 2.14 + Vite 8）
+├── 项目部署文档.md          📘 部署与线上运维手册（含当前生产 Go 编排说明）
 ├── aurora.sql               📄 数据库初始化脚本
 └── README.md
 ```
@@ -77,7 +83,7 @@ Aurora 提供 **Java** 和 **Go** 两种后端实现，共享同一套前端和�
 
 | 对比项 | ☕ Spring Boot | 🐹 Go |
 |:-------|:--------------|:------|
-| 状态 | ✅ 主力版本，功能完整 | ✅ 已完成核心功能，可替换使用 |
+| 状态 | ⚠️ 历史/备选实现（当前生产未部署） | ✅ **当前生产主力后端** |
 | 内存占用 | ~280 MiB | ~29 MiB (**↓89.6%**) |
 | 启动时间 | ~8s | ~0.3s (**↓96%**) |
 | Docker 镜像 | ~180 MB (JRE) | ~5 MB (**↓97.2%**) |
@@ -85,7 +91,7 @@ Aurora 提供 **Java** 和 **Go** 两种后端实现，共享同一套前端和�
 | AI Agent | — | tRPC-Agent-Go v1.11.2 (可选) |
 | 适用场景 | 功能优先、团队熟悉 Java | 资源受限、追求极致性能 |
 
-> 💡 两个后端 API 完全兼容，前端无需修改即可切换。
+> 💡 两个后端面向同一套前端与数据库设计，接口命名以 Java 版为蓝本；当前线上生产实际运行的是 `aurora-go`，本文与 API 示例均以 `aurora-go` 的真实路由（`internal/handler/router.go`）为准。
 
 ---
 
@@ -134,37 +140,37 @@ Aurora 提供 **Java** 和 **Go** 两种后端实现，共享同一套前端和�
 
 #### 🏠 前台 · aurora-blog
 
-| 📦 分类 | 🛠️ 技术 | 📌 版本 |
+| 📦 分类 | 🛠️ 技术 | 📌 版本（package.json 钉点） |
 |:--------|:--------|:--------|
-| 🖼️ 基础框架 | **Vue 3** | 3.x |
-| 🧩 UI 组件库 | Element Plus | 2.2.9 |
-| 📊 状态管理 | Pinia | 2.0.14 |
-| 🧭 路由组件 | Vue Router | 4.0.3 |
-| 🌐 网络请求 | Axios | 0.27.2 |
-| 🎨 样式框架 | Tailwind CSS | 2.x |
-| 🌍 国际化 | Vue I18n | 9.1.10 |
-| ✍️ 富文本编辑器 | Mavon Editor | 3.0.1 |
-| 📈 图表库 | ECharts | 5.x |
-| 📝 Markdown 解析 | markdown-it | 13.x |
-| 🔤 代码高亮 | PrismJS | 1.28.x |
-| 🖼️ SVG 图标 | vite-plugin-svg-icons | 2.0 |
+| 🖼️ 基础框架 | **Vue 3** | ^3.5.34 |
+| ⚡ 构建工具 | **Vite**（Rolldown） | ^8.0.12 |
+| 🧩 UI 组件库 | Element Plus | ^2.14.0 |
+| 📊 状态管理 | Pinia | ^3.0.4 |
+| 🧭 路由组件 | Vue Router | ^5.0.6 |
+| 🌐 网络请求 | Axios | ^1.15.1 |
+| 🎨 样式框架 | Tailwind CSS + SCSS | Tailwind ^3.4.19 / Sass ^1.70 |
+| 🌍 国际化 | Vue I18n | ^11.4.2 |
+| 📝 Markdown 解析 | markdown-it | ^14.1.1 |
+| 🔤 代码高亮 | PrismJS（`prism-aurora-future.css` 统一主题） | ^1.30.0 |
+| 🖼️ SVG 图标 | vite-plugin-svg-icons | ^2.0.1 |
+| 🧪 运行时要求 | Node.js / npm | `>=26.14.0` / `>=11.21.3` |
 
 #### ⚙️ 后台 · aurora-admin-v3
 
-| 📦 分类 | 🛠️ 技术 | 📌 版本 |
+| 📦 分类 | 🛠️ 技术 | 📌 版本（package.json 钉点） |
 |:--------|:--------|:--------|
-| 🖼️ 基础框架 | **Vue 3** | 3.4.21 |
-| 🧩 UI 组件库 | Element Plus | 2.5.6 |
-| 📊 状态管理 | Pinia | 2.1.7 |
-| 🧭 路由组件 | Vue Router | 4.3.0 |
-| 🌐 网络请求 | Axios | 1.6.7 |
-| ✍️ 富文本编辑器 | MdEditor V3 | 6.4.0 |
-| ⚡ 构建工具 | **Vite** | 5.1.5 |
-| 📈 图表库 | ECharts | 5.6.0 |
-| 🧪 测试框架 | Vitest | 1.6.0 |
-| 🎨 主题系统 | 深色/浅色 + 自定义主题 | — |
-| 🔍 全局搜索 | Ctrl+K 快捷搜索 | — |
-| 🕐 Cron 生成器 | 可视化 Cron 表达式 | — |
+| 🖼️ 基础框架 | **Vue 3** | ^3.5.34 |
+| ⚡ 构建工具 | **Vite**（Rolldown，含 gzip 预压缩） | ^8.0.12 |
+| 🧩 UI 组件库 | Element Plus | ^2.14.0 |
+| 📊 状态管理 | Pinia（含持久化插件） | ^3.0.4 |
+| 🧭 路由组件 | Vue Router | ^5.0.7 |
+| 🌐 网络请求 | Axios（`baseURL: '/api'`） | ^1.16.0 |
+| ✍️ Markdown 编辑器 | MdEditor V3 | ^6.4.0 |
+| 📈 图表库 | ECharts / vue-echarts | ^6.0.0 / ^8.0.1 |
+| 🧪 测试框架 | Vitest（当前 6 个测试文件、51 项测试） | ^4.1.6 |
+| 🎨 主题系统 | 浅色 / 深色 + ThemeSettings 强调色联动（`src/utils/themeColor.ts`） | — |
+| 🖥️ 移动端适配 | `useIsMobile` 列裁剪 + 全局 32px 表格按钮规范 | 断点 `<=768px` |
+| 🧪 运行时要求 | Node.js / npm | `>=26.14.0` / `>=11.21.3` |
 
 > 🎨 样式来源：[hexo aurora 主题](https://github.com/auroral-ui/hexo-theme-aurora)
 
@@ -254,51 +260,12 @@ export const generateDynamicRoutes = (permissions: string[]) => {
 
 ### API 集成模式
 
-两个项目都使用统一的 API 封装模式：
+两个前端均使用 **相对路径 `/api`** 访问后端，**不读取** `VITE_AURORA_PATH` 等自定义环境变量：
 
-```typescript
-// src/utils/request.ts
-import axios from 'axios'
-
-const request = axios.create({
-  baseURL: import.meta.env.VITE_AURORA_PATH,
-  timeout: 10000
-})
-
-// 请求拦截器
-request.interceptors.request.use(config => {
-  const token = sessionStorage.getItem('token')
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
-
-// 响应拦截器
-request.interceptors.response.use(
-  response => response.data,
-  error => {
-    // 统一错误处理
-    return Promise.reject(error)
-  }
-)
-
-export default request
-```
-
-**API 文件示例**:
-```typescript
-// src/api/article.ts
-import request from '@/utils/request'
-
-export const articleAPI = {
-  getList: (params: any) => request.get('/api/articles', { params }),
-  getById: (id: string) => request.get(`/api/articles/${id}`),
-  create: (data: any) => request.post('/api/admin/articles', data),
-  update: (id: string, data: any) => request.put(`/api/admin/articles/${id}`, data),
-  delete: (id: string) => request.delete(`/api/admin/articles/${id}`)
-}
-```
+- **博客前台 `aurora-blog`**：`src/api/api.ts` 直接通过 `axios.get('/api/...')` / `axios.post('/api/...')` 调用。
+- **后台 `aurora-admin-v3`**：`src/utils/request.ts` 创建 `axios.create({ baseURL: '/api', timeout: 10000 })`，请求拦截器从 `sessionStorage.getItem('token')` 读取 token 并写入 `Authorization: Bearer <token>`；响应拦截器在 `data.code !== 20000 && data.code !== 200` 时弹出 `ElMessage.error(data.message)`（业务失败时后端返回 `code: 0, flag: false`，因此能正常触发提示）。
+- **开发环境转发**：两端 `vite.config.ts` 的 `server.proxy` 把 `/api` 代理到后端（仓库默认 `https://www.aqi125.cn`；本地联调 `aurora-go` 时改成 `http://127.0.0.1:8080` 后重启 `npm run dev`）。
+- **生产环境转发**：由服务器 Nginx 将 `/api/` 反代到 `aurora-go:8080`（使用 Docker 动态 DNS `resolver 127.0.0.11 valid=10s` + 变量 `proxy_pass`，防止后端容器重建后 502）。
 
 ### 组件通信
 
@@ -380,6 +347,34 @@ CMD ["nginx", "-g", "daemon off;"]
 
 - **aurora-blog 详细文档**: [aurora-vue/aurora-blog/README.md](../aurora-vue/aurora-blog/README.md)
 - **aurora-admin-v3 详细文档**: [aurora-vue/aurora-admin-v3/README.md](../aurora-vue/aurora-admin-v3/README.md)
+
+---
+
+### 🎨 前端统一设计规范（2026-12 审美统一后）
+
+两个前端均已收敛为单一主题 Token 体系，**改样式优先改 Token / 全局规范层，不要在业务组件里硬编码异色值**：
+
+- **博客前台 `aurora-blog`（Aurora Neon Tech）**：
+  - Token 定义在 `src/styles/theme-variables.scss` 的 `.theme-light` / `.theme-dark`（挂在 `body` 上，因此 teleport 到 `body` 的弹窗、抽屉与页面内卡片同源同色）；`:root` 仅放字体、圆角、`--main-gradient` 等无关明暗的常量。
+  - 品牌主渐变 `--main-gradient: linear-gradient(130deg, #24c6dc, #5433ff 41.07%, #ff0099 76.05%)` 用于横幅/Logo/胶囊激活态；文字与交互强调统一用 `--text-accent`（浅 `#0e9bb8` / 深 `#24c6dc`），实心按钮文字用 `--accent-contrast`。
+  - 关键尺度：`--radius-card: 16px`、`--radius-control: 10px`、`--card-border`、`--card-shadow` / `--card-shadow-hover`、`--glass-bg` / `--glass-blur`。
+  - `App.vue` 不再向 `#App-Container` 内联覆盖 `--text-accent`；`src/main.ts` 按 `normalize.css` → `element-plus/dist/index.css` → `@/styles/index.scss` 顺序加载，代码高亮只使用 `prism-aurora-future.css`（变量已加 `--prism-` 前缀避免污染全局）。
+- **后台 `aurora-admin-v3`（Aurora Console Tech）**：
+  - 样式只引入一次：`src/main.ts` 引入 `variables.css`、`components.css`，`App.vue` 按序引入 `geek-animations.css`、`geek-admin.css`（`geek-admin.css` 放最后作为桌面统一规范层，移动端媒体查询放在文件末尾）。
+  - 主色 `--primary: #3B82F6` 与 Element Plus `--el-color-primary`（及 `color-mix` 生成的 `light-3/5/7/8/9`、`dark-2` 色阶）同源；强调色设置统一通过 `src/utils/themeColor.ts` 的 `applyAccentColor` / `resetAccentColor` 写入 `--primary`、`--el-color-primary`、`--primary-light`、`--primary-glow` 等，业务代码不要直接写 `--el-color-primary` 或硬编码 `#409EFF`。
+  - 表面层级：浅色画布 `--bg-deep`（`#F4F6FA`）→ 卡片 `--bg-base`（`#FFFFFF`）→ 表头/次表面 `--bg-surface`（`#F8FAFC`）；深色画布 `#0F172A` → 卡片 `#1B2336` → 浮层 `#272F42`。
+  - 圆角/高度：主卡片 `14px`、弹窗 `16px`、控件 `8px`；桌面按钮 `38px`、输入框 `40px`、侧栏菜单 `44px`、顶栏标签 `32px`（激活与非激活同高）。
+
+**必须遵守的 Vue 3 / Element Plus 2.14 避坑约束：**
+1. **深度选择器写 `:deep(...)`，严禁写 `::deep(...)`**：双冒号 `::deep` 在 Vue 3 中不会被编译而原样输出到 CSS，浏览器会将其当作非法伪元素选择器整段丢弃（此前曾导致后台 23 条菜单/面包屑样式完全失效）。
+2. **scoped 样式中不要裸写 `:global(...)` 或全局 `html` 选择器**：如需要按主题覆盖，写 `.theme-light .portfolio-card`（编译为 `.theme-light .portfolio-card[data-v-xxx]`），不要写成会编译出裸 `html:not(.dark)` 的形式污染画布背景。
+3. **Element Plus 2.14 已移除 `custom-class` 与 `el-switch` 的 `active-color` 属性**：自定义弹窗/抽屉类名直接写 `class="elegant-dialog"`（透传到根节点），开关颜色通过 CSS 变量（`--el-switch-on-color`）或全局 `.el-switch` 规则控制。
+4. **Grid/Flex 子项防撑宽**：含长 URL 或连续英文文本的列表/卡片列，父网格用 `minmax(0, 1fr)`（Tailwind `grid-cols-1` 已带）或给子项加 `min-width: 0`；正文长词断行用 `overflow-wrap: anywhere/break-word` + `word-break: normal`，不要用 `word-break: break-all` 切碎英文单词。
+
+### 🔐 前端鉴权与加密文章访问约定
+
+- **管理后台登录态**：`POST /api/users/login`（JSON 或表单 `username`、`password`）返回 `data.token` 与用户信息。`src/stores/user.ts` 把 `token` 存入 `sessionStorage`（请求头 `Authorization: Bearer <token>`），用户信息与菜单通过 Pinia 持久化到 `sessionStorage`。用户角色在登录时由后端从数据库 `t_user_role` 实时查询并写入 Redis Session（`login_user` Hash），不再硬编码 `admin`。
+- **博客前台加密文章（`status = 2`）**：输入密码调用 `POST /api/articles/access`（body `{"articleId": "214", "articlePassword": "..."}`，兼容字符串 ID），成功返回 `{ verified: true, accessToken: "<HMAC凭证>" }`。前端将该凭证存入 `userStore.articleTokens`（按文章 ID 索引），后续请求 `GET /api/articles/:id` 时通过请求头 **`X-Article-Access-Token`** 携带；后端校验凭证（绑定文章 ID + 客户端 IP + 2 小时有效期，HMAC-SHA256 签名密钥复用 `jwt.secret`）通过后才返回完整正文，否则正文脱敏。公开文章列表只返回 `status = 1` 的公开文章。
 
 ---
 
@@ -465,22 +460,31 @@ docker exec -i aurora-mysql mysql -uroot -p123456 aurora < ../aurora.sql
 # 后台: http://localhost:8081
 ```
 
-#### Go 后端 + 前端
+#### Go 后端 + 前端（当前生产架构）
+
+`aurora-go/docker-compose-go.yml` 采用 **V2 编排格式（已无 `version:` 字段）**。其中 `aurora-go` 服务以 `alpine:3.25.1` 为基础运行镜像，通过 bind mount 挂载宿主机预编译的静态二进制 `/opt/aurora/app/aurora-server` 与配置 `/opt/aurora/app/configs`。
 
 ```bash
-# 1. 启动所有服务
+# 1. 本地或 CI 交叉编译静态二进制（Go 1.27.5）
 cd aurora-go
-docker compose -f docker-compose-go.yml up -d
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o aurora-server ./cmd/server
 
-# 2. 导入数据库
-docker exec -i aurora-mysql mysql -uroot -p123456 aurora < ../aurora.sql
+# 2. 将二进制放到编排宿主机目录（默认 /opt/aurora/app/aurora-server）
+#    并准备 .env（参考 aurora-go/.env.example）与 /opt/aurora/app/configs/config.yaml
 
-# 3. 访问
-# 前台: http://localhost
-# 后台: http://localhost:8081
+# 3. 全新环境启动完整 Go 栈（首次部署）
+docker compose -p aurora -f aurora-go/docker-compose-go.yml up -d
+
+# ⚠️ 生产环境日常只更新 Go 后端时，务必加 --no-deps，避免触发 redis/nginx 同名容器冲突：
+docker compose -p aurora -f /opt/aurora/docker-compose-go.yml up -d --no-deps --force-recreate aurora-go
+# 若只是替换了 /opt/aurora/app/aurora-server 二进制（未改环境变量），直接 docker restart aurora-go 即可
+
+# 4. 访问
+# 前台: http://localhost（或对应域名）
+# 后台: 独立子域名或端口映射（当前生产为 https://admin.aqi125.cn）
 ```
 
----
+> 📘 当前生产服务器的容器管理边界（哪些容器在 compose 项目 `aurora` 中、哪些独立运行）、原地静态替换步骤和回滚命令，详见 [`项目部署文档.md`](项目部署文档.md) 第 10 章与 [`aurora-go/README.md`](aurora-go/README.md)。
 
 ### 方式 2: 手动部署 (开发模式)
 
@@ -597,86 +601,89 @@ make build-linux
 
 #### 步骤 4: 启动前端
 
-**前台 (aurora-blog)**
+两端 `package.json` 的 `engines` 均要求 **Node.js `>=26.14.0`、npm `>=11.21.3`**（脚本只有 `dev` / `build` / `preview`，没有旧 Vue CLI 的 `serve`）。
 
 ```bash
+# 1. 博客前台 aurora-blog（默认 http://localhost:5173）
 cd aurora-vue/aurora-blog
-
-# 1. 安装依赖
-npm install
-# 或使用国内镜像加速
-npm install --registry=https://registry.npmmirror.com
-
-# 2. 配置后端地址
-# 编辑 .env.development
-# VITE_API_BASE_URL=http://localhost:8080
-
-# 3. 启动开发服务器
+npm ci        # 或 npm install
 npm run dev
-# 访问: http://localhost:5173
 
-# 4. 生产构建
-npm run build
-# 构建产物在 dist/ 目录
+# 生产构建
+npm run build # 输出 dist/
+
+# 2. 管理后台 aurora-admin-v3（vite.config.ts 中配置端口 8080，即 http://localhost:8080）
+cd ../aurora-admin-v3
+npm ci
+npm run dev
+npm run test:run # 运行单元测试（当前 6 个文件 51 项全部通过）
+npm run build   # 输出 dist/（同时生成 .gz 预压缩文件）
 ```
 
-**后台 (aurora-admin-v3)**
-
-```bash
-cd aurora-vue/aurora-admin-v3
-
-# 1. 安装依赖
-npm install
-
-# 2. 配置后端地址
-# 编辑 .env.development
-# VITE_API_BASE_URL=http://localhost:8080
-
-# 3. 启动开发服务器
-npm run dev
-# 访问: http://localhost:8080
-
-# 4. 生产构建
-npm run build
-```
-
----
+> 前端通过相对路径 `/api` 请求后端：本地连本地后端时，修改各自 `vite.config.ts` 中 `server.proxy['/api'].target` 为 `http://127.0.0.1:8080`。
+> ⚠️ 不要对生产服务器运行博客的 `npm run deploy`：`deploy.js` 是历史遗留脚本，硬编码 `rm -rf /usr/local/vue/blog` 并使用 `VUE_APP_*` 环境变量，与当前 `/opt/aurora/vue/blog` 的 Docker bind mount 部署结构不兼容。
 
 ### 方式 3: 生产环境部署
 
 #### Nginx 反向代理配置
 
+生产环境前台与后台使用**两个独立域名/子域名**分别映射静态目录（容器内路径 `/usr/share/nginx/blog` 与 `/usr/share/nginx/admin`）：
+
 ```nginx
-# /etc/nginx/sites-available/aurora
+# http 块需配置：resolver 127.0.0.11 valid=10s ipv6=off;（Docker 动态 DNS，防上游容器重建后 502）
 server {
-    listen 80;
+    listen 443 ssl;
     server_name www.aqi125.cn;
 
-    # 前台
-    location / {
-        root /var/www/aurora-blog;
-        index index.html;
-        try_files $uri $uri/ /index.html;
-    }
+    # ssl_certificate / ssl_certificate_key 略
 
-    # 后台
-    location /admin {
-        alias /var/www/aurora-admin;
-        index index.html;
-        try_files $uri $uri/ /admin/index.html;
-    }
-
-    # 后端 API
-    location /api {
-        proxy_pass http://localhost:8080;
+    location /api/ {
+        set $up_ago aurora-go:8080;
+        proxy_pass http://$up_ago;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    # 若主域名与短链服务共存：已知单段 SPA 路由必须写在短链正则之前（Nginx 正则按书写顺序优先匹配）
+    location ~ ^/(about|archives|tags|talks|friends|message|login|404)$ {
+        root /usr/share/nginx/blog;
+        try_files $uri /index.html;
+    }
+
+    location / {
+        root /usr/share/nginx/blog;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name admin.aqi125.cn;
+
+    location /api/ {
+        set $up_ago2 aurora-go:8080;
+        proxy_pass http://$up_ago2;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        root /usr/share/nginx/admin;
+        index index.html;
+        try_files $uri $uri/ /index.html;
     }
 }
 ```
 
-#### 使用 systemd 管理 Go 后端
+> 完整线上参考配置（含 `ws.aqi125.cn` 对象存储反代、短链规则顺序、`conf.d/*.conf` 说明）见 [`aurora-go/docs/ops/nginx.conf.server`](aurora-go/docs/ops/nginx.conf.server)。后台不要部署在 `/admin` 子路径下（Vite 产物资源默认从根 `/assets/` 引用）。
+
+#### 使用 systemd 管理 Go 后端（非 Docker 裸机部署备选；当前线上使用 Docker Compose 运行 `aurora-go`）
 
 ```bash
 # 1. 创建服务文件
@@ -712,19 +719,19 @@ sudo journalctl -u aurora-go -f
 ### 验证部署
 
 ```bash
-# 1. 检查后端健康检查
-curl http://localhost:8080/health
-# 预期响应: {"code":200,"message":"OK"}
+# 1. 后端健康检查（返回 HTTP 200）
+curl -f http://localhost:8080/health
 
-# 2. 测试登录
-curl -X POST http://localhost:8080/api/auth/login \
+# 2. 测试登录（路径为 /api/users/login，支持 JSON 或表单编码）
+curl -X POST http://localhost:8080/api/users/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"123456"}'
+  -d '{"username":"你的账号","password":"你的密码"}'
+# 成功响应：{"code":200,"flag":true,"data":{"token":"eyJ...","id":...,"username":"...","nickname":"..."}}
 
-# 3. 访问前台
+# 3. 访问前台（开发模式默认 5173）
 open http://localhost:5173
 
-# 4. 访问后台
+# 4. 访问后台（开发模式 vite.config.ts 配置端口 8080）
 open http://localhost:8080
 ```
 
@@ -737,27 +744,30 @@ open http://localhost:8080
 #### 1. 用户登录
 
 ```bash
-# 登录获取 JWT Token
-curl -X POST http://localhost:8080/api/auth/login \
+# 登录获取 JWT Token（支持 application/json 或 application/x-www-form-urlencoded）
+curl -X POST http://localhost:8080/api/users/login \
   -H "Content-Type: application/json" \
   -d '{
-    "username": "admin",
-    "password": "123456"
+    "username": "your_account",
+    "password": "your_password"
   }'
 
-# 响应示例:
+# 成功响应示例（注意字段为 data.token，角色 roles 写入 Redis Session 而非嵌套 user 对象）:
 # {
 #   "code": 200,
+#   "flag": true,
 #   "data": {
-#     "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-#     "user": {
-#       "id": 1,
-#       "username": "admin",
-#       "nickname": "管理员",
-#       "roleList": ["admin"]
-#     }
+#     "id": 1,
+#     "userInfoId": 1,
+#     "email": "user@example.com",
+#     "loginType": 1,
+#     "username": "your_account",
+#     "nickname": "管理员",
+#     "avatar": "https://...",
+#     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 #   }
 # }
+# 失败响应示例（HTTP 状态码仍为 200）：{"code":0,"flag":false,"message":"用户名或密码错误"}
 ```
 
 #### 2. 获取文章列表 (公开)
@@ -794,19 +804,21 @@ curl -X POST http://localhost:8080/api/admin/articles \
   }'
 ```
 
-#### 4. 上传图片 (需要认证)
+#### 4. 上传图片 (需要认证，需后台权限)
 
 ```bash
-# 上传文章封面或图片
-curl -X POST http://localhost:8080/api/admin/files/upload \
+# 上传文章封面或正文图片（multipart 字段名 file）
+curl -X POST http://localhost:8080/api/admin/articles/images \
   -H "Authorization: Bearer $TOKEN" \
   -F "file=@/path/to/image.jpg"
 
-# 响应示例:
+# 通用文件上传也可用 POST /api/admin/upload（字段同为 file）
+# 响应示例（FileUploadDTO）：文件大小上限 10MB
 # {
 #   "code": 200,
+#   "flag": true,
 #   "data": {
-#     "url": "https://minio.example.com/aurora/2026/04/image.jpg",
+#     "url": "https://ws.aqi125.cn/aurora/uploads/xxx.jpg",
 #     "filename": "image.jpg",
 #     "size": 102400
 #   }
@@ -841,18 +853,18 @@ class AuroraAPI {
 
   // 登录
   async login(username: string, password: string): Promise<string> {
-    const response = await fetch(`${this.baseURL}/api/auth/login`, {
+    const response = await fetch(`${this.baseURL}/api/users/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     });
 
     const data = await response.json();
-    if (data.code !== 200) {
-      throw new Error(data.message);
+    if (!data.flag) {
+      throw new Error(data.message || '登录失败');
     }
 
-    this.token = data.data.accessToken;
+    this.token = data.data.token;
     return this.token;
   }
 
@@ -941,8 +953,8 @@ const fetchArticles = async () => {
   loading.value = true
   try {
     const res = await getArticleList({ current: 1, size: 10 })
-    if (res.code === 200) {
-      articles.value = res.data.recordList
+    if (res.code === 200 && res.flag) {
+      articles.value = res.data.records
     }
   } catch (error) {
     console.error('获取文章列表失败:', error)
@@ -1389,6 +1401,9 @@ Fixes #456
 ---
 
 ## 📦 部署
+
+> **2026-12-23 当前生产基线**：后端运行 `aurora-go`（Go 1.27.5 编译，容器内运行镜像 `alpine:3.25.1`，纳入 Compose 项目 `aurora` 的 `docker-compose-go.yml` 管理）；前端 Node 26.14.0 / Vite 8.0.12 / Element Plus 2.14.0，静态产物位于宿主机 `/opt/aurora/vue/blog` 与 `/opt/aurora/vue/admin`（bind mount 至 `aurora-nginx` 容器）。详见 [`项目部署文档.md`](项目部署文档.md) 第 10 章。
+
 
 > 📖 详见项目中的 **部署文档**
 

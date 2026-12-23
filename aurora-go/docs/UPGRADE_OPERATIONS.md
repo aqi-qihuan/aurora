@@ -228,3 +228,43 @@ docker logs aurora-maxwell --tail 10
 | 7 | ES 9.x 选举卡死 + Exit 137 | heap 160m GC 停顿阻塞选举；limits 640M < 进程需求 ~900M | heap 128m/192m + limits 1G（红线见 1.4 节） |
 | 8 | TAT 命令限制 | >2KB/含 curl/外网 wget 被 AccessDeny；输出偶发被吞 | 长命令拆分；每步 compose 操作后必须 docker ps 复查 |
 | 9 | GCM 损坏 | git push 静默 128（--version 也秒退） | CredRead 读凭据 + URL 内嵌认证绕过；长期修复 `winget install GitCredentialManager` |
+
+---
+
+## 七、2026-12 生产发布与运维实战补充（已实测验证）
+
+本节来自 2026-12-23 对 `aurora-go` 与两个前端上线过程中的真实操作记录，与根目录 `项目部署文档.md` 第 10 章互相印证。
+
+### 7.1 Compose 纳管边界（务必先看再敲命令）
+
+- 服务器 `/opt/aurora/docker-compose-go.yml` 已纳入 **Compose 项目 `aurora`**（无 `version:` 字段），当前带项目标签被 `docker compose -p aurora -f docker-compose-go.yml ps` 列出的 6 个容器是：`aurora-go`、`aurora-mysql`、`aurora-elasticsearch`、`aurora-maxwell`、`aurora-rabbitmq`、`aurora-rustfs`。
+- 当前运行的 **`aurora-redis` 与 `aurora-nginx` 不带该项目 Compose 标签**（属于独立启动的容器），尽管 `redis:` 和 `nginx:` 段仍写在 compose 文件中。
+- 因此**禁止**在 `/opt/aurora` 不带服务名/不带 `--no-deps` 直接执行 `docker compose up -d`（会撞 `container_name` 冲突或误重建中间件），也**禁止**执行 `docker compose down`。
+- 只重建 `aurora-go` 的标准命令：
+
+```bash
+docker compose -p aurora -f /opt/aurora/docker-compose-go.yml up -d --no-deps --force-recreate aurora-go
+```
+
+### 7.2 文件级 bind mount 二进制的 ETXTBSY 与 inode 双约束
+
+线上 `/opt/aurora/app/aurora-server` 是**文件级** bind mount 到容器 `/app/aurora-server`：
+
+- **ETXTBSY（Text file busy）**：进程正在运行该二进制时，直接 `cat new > binary` 或 `cp` 会在打开文件时报 `Text file busy` 失败（`O_TRUNC` 不会执行，旧二进制内容不会被破坏）。**必须先 `docker stop aurora-go` 解除占用**。
+- **inode 不变原则**：不能 `mv new binary` 后只 `docker restart`——`mv` 生成了新 inode，而容器挂载点仍绑定旧 inode，重启后跑的还是旧二进制（只有重建容器重新 mount 才能读到新 inode）。
+- **兼顾两者的正确顺序**：`docker stop aurora-go` → `cat /tmp/aurora-server.new > /opt/aurora/app/aurora-server`（原地 `O_TRUNC` 写入同一 inode）→ `chmod 755` → `docker start aurora-go`，并用 `trap` 保证失败时也尝试 `docker start`。替换后用 `stat -c %i` 对比前后 inode 相同、`sha256sum` 对比与本地编译产物一致、`curl -fsS http://127.0.0.1:8080/health` 检查健康。
+- 服务器直连 GitHub Release 慢时可用 `https://gh-proxy.com/https://github.com/...` 或 `https://ghfast.top/https://github.com/...` 中转下载，下载后**必须比对本地记录的 SHA256** 再替换。
+
+### 7.3 前端静态产物原地替换（bind mount 目录）
+
+`aurora-nginx` 挂载宿主机 `/opt/aurora/vue/blog` → `/usr/share/nginx/blog`、`/opt/aurora/vue/admin` → `/usr/share/nginx/admin`（属主 `ubuntu:ubuntu`）：
+
+- 只清空内容再解压：`find <dir> -mindepth 1 -delete` 后 `tar -xzf pkg.tar.gz -C <dir>`，**切勿 `rm -rf <dir>` 重建目录**（否则挂载目录 inode 改变，容器内看到的是旧挂载）。
+- 替换后 `chown -R ubuntu:ubuntu <dir>`、`chmod -R u=rwX,go=rX <dir>`，**无需重启 Nginx**，核对线上 `index.html` 引用的 JS/CSS hash 与本地 `dist/index.html` 一致即可。
+- 回滚备份统一放 `/tmp`（不要放 `/opt/aurora` 顶层），确认稳定后清理。
+
+### 7.4 Nginx 深链规则与环境变量补充
+
+- 主域名若存在短链正则 `location ~ ^/[0-9a-zA-Z]+$`，**SPA 单段路由白名单正则必须写在它之前**（`location ~ ^/(about|archives|tags|talks|friends|message|login|404)$`），否则 `/tags` 等会被当作短码跳走。参考配置 `docs/ops/nginx.conf.server` 已与 2026-12-23 线上 Nginx 同步 SPA 白名单与安全头、qlink 规则。
+- 改 Nginx 配置使用 `docker exec aurora-nginx nginx -t && docker exec aurora-nginx nginx -s reload` 热重载。
+- 环境变量特例：百度推送 Token 读无前缀 `BAIDU_SEO_TOKEN`，且在 compose 的 `environment:` 中显式透传后必须 `--force-recreate` 才生效（`docker restart` 不重读 compose 配置）。

@@ -5,6 +5,13 @@
 
 ## 概述
 
+> **2026-12 更新补充（通用/文章上传与相册上传的区别）**：
+> - 本文描述的 `internal/strategy/upload_service.go` + 策略模式是**相册封面 / 相册照片**专用上传链路（带 MD5 去重，路径规范见下文），继续使用不变。
+> - 另一条 **`FileService.UploadSingle` 通用单文件上传链路**（被 `POST /api/admin/upload`、文章图片上传 `POST /api/admin/articles/images` 以及配置图片上传 `POST /api/admin/config/images` 调用）此前返回伪路径，2026-12 已修复为真实调用 `storage.UploadBytes` 上传到对象存储（minio-go 访问 RustFS），对象键格式为 `aurora/uploads/{unix秒}_{16位随机串}{ext}`（不做 MD5 目录去重）。
+> - `FileService.UploadSingle` 限制单文件 **≤10MB** 并校验扩展名白名单（图片、常见音视频、pdf/doc/docx、zip/rar）；当 MinIO 客户端未初始化或上传不可用时回退写入本地磁盘目录（容器内 `/app/aurora/uploads/...`，已挂载宿主机 `/opt/aurora/app/uploads`），返回 `FileUploadDTO`：`{"url": "完整URL", "filename": "原始文件名", "size": 字节数}`。
+> - 配置类图片上传 `POST /api/admin/config/images` 除 multipart 字段 `file` 外，还会读取表单字段 `type`（默认 `"avatar"`）更新对应的网站配置项。
+
+
 已完成Go版本相册和照片的MinIO上传功能，完全对标Java SpringBoot版本的实现逻辑。
 
 ---

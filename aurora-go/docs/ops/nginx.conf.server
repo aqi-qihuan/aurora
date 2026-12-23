@@ -1,3 +1,9 @@
+# Aurora 生产 Nginx 参考配置（与服务器 /opt/aurora/nginx/conf/nginx.conf 同步：2026-12-23）
+# 挂载关系：宿主机 /opt/aurora/nginx/conf -> aurora-nginx 容器 /etc/nginx
+# 静态目录挂载：/opt/aurora/vue/blog -> /usr/share/nginx/blog；/opt/aurora/vue/admin -> /usr/share/nginx/admin
+# 其他子域名配置文件（pan.aqi125.cn.conf、link.aqi125.cn.conf）位于服务器 /opt/aurora/nginx/conf/conf.d/*.conf
+# 修改本参考文件不会自动改动线上；上线改动应先改服务器文件并执行 nginx -t 与 nginx -s reload。
+
 events {
     worker_connections 1024;
 }
@@ -46,8 +52,51 @@ http {
         listen  443 ssl;
         server_name  aqi125.cn www.aqi125.cn;
 
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+
         ssl_certificate /etc/nginx/cert/aqi125.cn_bundle.pem;
         ssl_certificate_key /etc/nginx/cert/aqi125.cn.key;
+
+        # qlink avatar objects -> RustFS bucket qlink
+        location /qlink-objects/ {
+            set $up_rustfs aurora-rustfs:9000;
+            rewrite ^/qlink-objects/(.*)$ /qlink/$1 break;
+            proxy_pass http://$up_rustfs;
+            proxy_set_header Host $proxy_host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_connect_timeout 10s;
+            proxy_read_timeout 20s;
+        }
+
+        # qlink backend APIs on the root domain
+        location ~ ^/(account|link|shop|data|ai)-server/ {
+            proxy_pass http://172.21.0.1:8083;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        # BUG-005：已知单段 SPA 路由放在短链正则之前（Nginx 正则按书写顺序优先匹配）
+        # 新增其他单段前端路由时需同步加入此白名单
+        location ~ ^/(about|archives|tags|talks|friends|message|login|404)$ {
+            root   /usr/share/nginx/blog;
+            try_files $uri /index.html;
+        }
+
+        # 根域短链：/{code} -> qlink gateway（不要放在上面的 SPA 白名单前面）
+        location ~ ^/[0-9a-zA-Z]+$ {
+            proxy_pass http://172.21.0.1:8888;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
 
         location / {
             root   /usr/share/nginx/blog;
@@ -132,7 +181,7 @@ http {
         }
     }
 
-    # dai.aqi125.cn 配置
+    # dai.aqi125.cn 配置（当前线上指向 Nexus 前端；若仅部署 Aurora 可删除此 server 块）
     server {
         listen  443 ssl;
         server_name  dai.aqi125.cn;

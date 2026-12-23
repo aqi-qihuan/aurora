@@ -175,39 +175,46 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 make build-linux
 
 ### Docker 部署
 
-```bash
-# 方式 1: 使用 Makefile
-make docker-build     # 构建镜像
-make docker-up        # 启动全部服务 (含中间件)
-make docker-down      # 停止
+`docker-compose-go.yml`（Docker Compose V2 格式，无 `version:` 字段）中 `aurora-go` 服务使用 `alpine:3.25.1` 作为运行镜像，二进制与配置均通过宿主机 bind mount 挂载：
 
-# 方式 2: 手动
-docker compose -f docker-compose-go.yml up -d
+```bash
+# 全新环境一键启动（首次部署）
+docker compose -p aurora -f docker-compose-go.yml up -d
 docker logs -f aurora-go
+
+# ⚠️ 在生产服务器（已有独立运行的 aurora-redis / aurora-nginx 容器）日常只更新 aurora-go 时：
+# 必须加 --no-deps，禁止不带 --no-deps 直接执行 docker compose up -d，也禁止 docker compose down！
+docker compose -p aurora -f /opt/aurora/docker-compose-go.yml up -d --no-deps --force-recreate aurora-go
 ```
 
-### 仅部署 Go 二进制 (Alpine)
+> 📘 生产服务器的目录布局、哪些容器在 Compose 项目 `aurora` 标签管理下、完整的备份/回滚流程见根目录 [`../项目部署文档.md`](../项目部署文档.md) 第 10 章。
+
+### 更新生产 Go 二进制（Alpine 容器 bind mount 方式）
+
+当前生产 `/opt/aurora/app/aurora-server` 以**文件级 bind mount** 挂载到容器 `/app/aurora-server`。更新时注意两条铁律：**运行中二进制受内核 ETXTBSY 锁定必须先停容器**、**文件级挂载绑定 inode 不能用 `mv` 替换后仅 restart**：
 
 ```bash
-# 1. 编译
+# 1. 本地交叉编译静态二进制（go1.27.5 工具链，CGO_ENABLED=0 静态链接以兼容 Alpine）
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o aurora-server ./cmd/server
+sha256sum aurora-server
+scp aurora-server user@server:/tmp/aurora-server.new
 
-# 2. 上传到服务器
-scp aurora-server configs/config.yaml user@server:/opt/aurora/app/
+# 2. 服务器上执行（先校验哈希一致；备份放 /tmp 不占 /opt/aurora）
+sha256sum -c /tmp/aurora-server.new.sha256
+cp -a /opt/aurora/app/aurora-server "/tmp/aurora-server.bak-$(date +%Y%m%d%H%M%S)"
 
-# 3. 启动容器
-docker run -d --name aurora-go \
-  --network aurora-network \
-  -p 8080:8080 \
-  -v /opt/aurora/app/aurora-server:/app/aurora-server \
-  -v /opt/aurora/app/configs:/app/configs \
-  -e TZ=Asia/Shanghai \
-  --restart=always \
-  alpine:3.25.1 \
-  /app/aurora-server --config configs/config.yaml
+trap 'docker start aurora-go >/dev/null 2>&1 || true' EXIT
+docker stop aurora-go
+cat /tmp/aurora-server.new > /opt/aurora/app/aurora-server   # 原地写入同一 inode
+chmod 755 /opt/aurora/app/aurora-server
+docker start aurora-go
+trap - EXIT
+
+# 3. 健康检查
+for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/health && break; sleep 1; done
 ```
 
----
+> 若只是修改了 `docker-compose-go.yml` 里 `aurora-go.environment` 的环境变量，仅 `docker restart` **不会**让新 environment 生效，必须执行上面的 `up -d --no-deps --force-recreate aurora-go`。
 
 ## 配置说明
 
@@ -237,16 +244,39 @@ docker run -d --name aurora-go \
 | `github.token` | `AURORA_GITHUB_TOKEN` | — | GitHub PAT（建议环境变量注入） |
 | `github.exclude` | `AURORA_GITHUB_EXCLUDE` | — | 排除仓库名（逗号分隔） |
 | `rate_limit.enabled` | `AURORA_RATE_LIMIT_ENABLED` | false | 限流中间件开关（生产建议开启） |
+| `jwt.secret` | `AURORA_JWT_SECRET` | — | JWT HS256 密钥；**同时用作加密文章访问凭证的 HMAC-SHA256 密钥**，生产必须配置强随机长密钥（修改它会使全部已登录会话 Token 与文章凭证失效） |
+| `jwt.expire_time` | `AURORA_JWT_EXPIRE_TIME` | 168 | JWT 有效期（小时） |
+| `mysql.host/port/user/password/dbname` | `AURORA_MYSQL_*` | — | MySQL 连接（生产 compose 内填服务名 `aurora-mysql`） |
+| `minio.endpoint/access_key/secret_key/bucket` | `AURORA_MINIO_*` | — | S3 兼容对象存储（线上为 RustFS；minio-go SDK 访问） |
+| `email.host/port/username/password/from_name` | `AURORA_EMAIL_*` | — | SMTP 邮件配置（非 ASCII 标题/昵称已内置 RFC 2047 编码） |
+| `server.site_url` | `AURORA_SERVER_SITE_URL` | — | 站点 URL（用于拼接百度推送文章链接等） |
+| （特殊直读） | **`BAIDU_SEO_TOKEN`**（**无 `AURORA_` 前缀**） | 空 | 百度推送任务直接 `os.Getenv("BAIDU_SEO_TOKEN")` 读取，**不读** Viper 的 `AURORA_BAIDU_SEO_TOKEN` / `baidu_seo.token`；未设置或为空时任务记录跳过日志并正常返回 |
 
-### 环境变量模板
+### 环境变量加载规则与模板
 
-详见 [`.env.example`](.env.example)，包含完整的配置项说明。
+- 详见 [`.env.example`](.env.example)。`cmd/server/main.go` 启动时会调用 `godotenv.Load()` 加载工作目录 `.env`（没有 `.env` 不报错；`godotenv` 默认**不覆盖**进程已存在的同名环境变量），随后 Viper `AutomaticEnv` 把 `AURORA_*` 环境变量覆盖到 `configs/config.yaml` 之上。
+- **Docker Compose 环境变量白名单**：宿主机 `.env` 只供 compose 做 `${VAR}` 插值，**不会自动全量注入容器**。容器内要读到的变量必须在 `docker-compose-go.yml` 的 `services.aurora-go.environment:` 中显式列出，并用 `--no-deps --force-recreate aurora-go` 重建 `aurora-go` 才生效（仅 `docker restart` 不会更新 environment）。
+- `AURORA_ELASTICSEARCH_URLS` 是切片变量，代码里已做逗号分隔的显式兜底读取。
 
-> ⚠️ 敏感信息（密码、API Key）请通过环境变量注入，不要写在 config.yaml 中！
+> ⚠️ 敏感信息（密码、API Key、JWT Secret）请通过环境变量注入，不要写在 config.yaml 或提交到 Git！
 
 ---
 
 ## API 端点
+
+### 接口通用约定（2026-12 与代码核对）
+
+- **统一响应壳 `ResultVO`**：
+  - 成功：HTTP 200 + `{"code": 200, "flag": true, "data": ...}`（`data` 为空时可能因 `omitempty` 省略；部分接口带 `message`）。
+  - 失败：HTTP 状态码仍为 **200**，返回 `{"code": 0, "flag": false, "message": "具体原因"}`。**注意 `Fail` 实现里未回填传入的内部错误码，`code` 固定为 `0`**——客户端应判断 `flag === false`（或 `code !== 200`）并用 `message` 做提示，不要依赖 HTTP 状态码或 `code` 区分业务错误。
+- **参数校验与错误脱敏**：`binding` 参数格式错误统一走 `bindParamError`，对外只返回 `"请求参数格式错误，请检查输入"`（`flag: false`），原始字段名/解析细节只写服务端日志。分页参数 `current`（默认 1，最小 1）与 `size`（默认 10，收敛到 `1..100`）使用严格十进制 `strconv.Atoi` 解析，非法字符串回退默认值。
+- **分页与 `statusCounts`**：标准分页对象 `PageResultDTO` 字段为 `records`、`count`、`pageNum`、`pageSize`（不是 `recordList`）。后台文章列表 `GET /api/admin/articles` 额外返回 `statusCounts`（全量未删除文章按状态分组：`public`=公开、`private`=加密、`draft`=草稿，不受当前分页影响）；后台评论列表 `GET /api/admin/comments` 额外返回 `statusCounts: {"approved": N, "pending": N}`。
+- **角色与 RBAC**：登录/QQ 登录时角色从数据库 `t_user_role` 实时查询（不再硬编码 `admin`）并写入 Redis Session `login_user`（Hash，field 为用户认证 ID），角色数组存于 `UserDetailsDTO.Roles`（Session 在 Redis 中被删除后即使 JWT 未到期也视为未登录）。`/api/admin/**` 经过 `JWTAuthEnhanced` + `RBAC`；角色字符串可能是 `"user,admin"` 等逗号分隔多角色，只要包含 `admin` 即超级管理员放行（`containsRole` 判定）。
+- **CORS 白名单**：`internal/middleware/cors.go` 使用显式来源白名单（`https://www.aqi125.cn`、`https://aqi125.cn`、`https://admin.aqi125.cn`、`https://ws.aqi125.cn`、`https://dai.aqi125.cn`、`http://localhost:5173`、`http://localhost:8080`），允许携带凭证，允许请求头包含 `Authorization` 与 `X-Article-Access-Token`，预检缓存 12 小时。其他来源跨域请求需在白名单中追加来源域名。
+- **加密文章访问凭证（HMAC）**：`POST /api/articles/access` 验证密码通过后返回 `accessToken`（HMAC-SHA256 签名，密钥复用 `jwt.secret`，payload 绑定 `articleID | clientIP | expireUnix`，有效期 **2 小时**）。之后请求 `GET /api/articles/:id` 在请求头携带 **`X-Article-Access-Token`** 才返回完整正文；无有效凭证时加密正文被脱敏。公开文章列表只返回 `status = 1` 的公开文章。
+- **分类/标签保存接口 ID 解析**：`POST /api/admin/categories` 与 `POST /api/admin/tags` 同时承担新增和更新：更新目标 ID 按 **路径参数 `:id` → query `?id=` → body `id`（`CategoryVO.ID` / `TagVO.ID`）** 优先级解析，body 传 `"id": null` 或缺省/为 `0` 走新增；任一来源提供有效正整数 ID 即调用 `UpdateCategory`/`UpdateTag`（排除自身查重）。重名返回 `message: "分类名已存在"` / `"标签名已存在"`（内部错误码 811/821，对外 JSON `code` 为 0），数据库同时建有唯一索引 `uk_category_name` / `uk_tag_name`。
+- **邮件编码与模板约定**：非 ASCII 邮件标题（Subject）与发件人显示名（From）自动按 RFC 2047 Base64 encoded-word 分段编码并清理 CRLF；验证码模板变量 `{{.ExpireMin}}` 为**整数分钟（int64）**，自定义模板时直接写 `{{.ExpireMin}} 分钟`，不要把 `time.Duration` 传给 `%f` 格式化的变量。
+
 
 > 路径与 `internal/handler/router.go` 完全对齐，分三类：公开（无需认证）/ 受保护（JWT 登录）/ 后台（JWT + RBAC）。
 
@@ -538,21 +568,22 @@ agent:
 
 ## Docker Compose 编排
 
-`docker-compose-go.yml` 包含完整的中间件 + Go 后端：
+`docker-compose-go.yml` 定义了 Go 后端与中间件服务。区分**仓库模板钉点**与**当前线上实际运行镜像**：
 
-| 服务 | 镜像 | 端口 | 说明 |
-|:-----|:-----|:-----|:-----|
-| aurora-go | alpine:3.25.1 | 8080 | Go 后端 |
-| aurora-mysql | mysql:8.4.10 LTS | 3306 | 数据库 |
-| aurora-redis | redis:8.2.9-alpine | 6379 | 缓存 |
-| aurora-rabbitmq | rabbitmq:4.3.6-management | 5672/15672 | 消息队列 |
-| aurora-elasticsearch | elasticsearch:9.5.3 | 9200 | 全文检索 (IK 9.5.3) |
-| aurora-rustfs | rustfs/rustfs:1.0.0 | 9000/9001 | 对象存储 (S3 兼容) |
-| aurora-nginx | nginx:1.28.0-alpine | 80/443 | 反向代理 |
-| aurora-maxwell | zendesk/maxwell:latest | — | MySQL→MQ 同步 |
+| 服务 | 当前线上运行镜像（2026-12 实测） | 仓库 `docker-compose-go.yml` 模板 | 是否在服务器 Compose 项目 `aurora` 管理下 | 端口 |
+|:-----|:-----|:-----|:-----|:-----|
+| `aurora-go` | `alpine:3.25.1`（挂载编译好的 Go 静态二进制） | `alpine:3.25.1`（一致） | ✅ 是 | 8080 |
+| `aurora-mysql` | `mysql:8.4.13.1` | `mysql:8.4.10` | ✅ 是 | 3306 |
+| `aurora-redis` | `redis:8.12.2-alpine` | `redis:8.2.9-alpine` | ❌ **否**（独立运行容器） | 6379 |
+| `aurora-rabbitmq` | `rabbitmq:4.4.1-management` | `rabbitmq:4.3.6-management` | ✅ 是 | 5672/15672 |
+| `aurora-elasticsearch` | `elasticsearch:9.5.7` | `elasticsearch:9.5.3` | ✅ 是 | 9200 |
+| `aurora-rustfs` | `rustfs/rustfs:1.0.7` | `rustfs/rustfs:1.0.0`（以仓库文件实际行为准） | ✅ 是 | 9000/9001 |
+| `aurora-nginx` | `nginx:1.31.11` | `nginx:1.31.11-alpine` | ❌ **否**（独立运行容器） | 80/443 |
+| `aurora-maxwell` | `osheroff/maxwell:v1.48.0` | 以仓库文件实际行为准 | ✅ 是 | — |
 
-> ES 9.5.3 深度优化：禁用 GeoIP/ML/Watcher，heap 128m/192m，容器内存限制 1G（实测稳态 ~547 MiB）
-> 对象存储已从 MinIO (AGPLv3) 迁移至 **RustFS 1.0.0 (Apache-2.0)**，数据经 S3 API 全量校验迁移
+> - 服务器 `/opt/aurora/docker-compose-go.yml` 已移除旧 `version:` 字段，`aurora-go` 统一为 `alpine:3.25.1` 运行挂载的 `/opt/aurora/app/aurora-server`，并已纳入项目名 `aurora` 的 Compose 管理。
+> - 因为 `aurora-redis` 和 `aurora-nginx` 当前不在 Compose 项目标签下运行，在服务器上**严禁**不带服务名或 `--no-deps` 直接执行 `docker compose up -d`，避免同名 `container_name` 冲突或误动中间件。
+> - ES 与对象存储均做过内存优化与 S3 兼容迁移（对象存储从 MinIO AGPLv3 迁移到 RustFS，代码通过 S3 API / minio-go 访问，零改动兼容）。
 
 ### 内存占用优化（实测）
 
@@ -601,25 +632,27 @@ make help          # 查看所有命令
 #### 1. 用户登录
 
 ```bash
-# 登录获取 JWT Token
+# 登录获取 JWT Token（支持 JSON 或 application/x-www-form-urlencoded 表单）
 curl -X POST http://localhost:8080/api/users/login \
   -H "Content-Type: application/json" \
   -d '{
-    "username": "admin",
+    "username": "your_account",
     "password": "your_password"
   }'
 
-# 响应示例:
+# 响应示例（LoginVO，注意是 data.token）:
 # {
 #   "code": 200,
+#   "flag": true,
 #   "data": {
-#     "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-#     "user": {
-#       "id": 1,
-#       "username": "admin",
-#       "nickname": "管理员",
-#       "roleList": ["admin"]
-#     }
+#     "id": 1024,
+#     "userInfoId": 1024,
+#     "email": "user@example.com",
+#     "loginType": 1,
+#     "username": "your_account",
+#     "nickname": "管理员",
+#     "avatar": "https://...",
+#     "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 #   }
 # }
 ```
@@ -636,41 +669,43 @@ curl -X GET "http://localhost:8080/api/articles/all?keyword=Go语言&current=1&s
   -H "Content-Type: application/json"
 ```
 
-#### 3. 发布文章 (需要认证)
+#### 3. 发布文章 (需要后台权限)
 
 ```bash
-# 使用获取的 Token
+# ArticleVO 字段注意：分类传 categoryName 字符串、标签传 tagNames 数组、isTop/isFeatured 传整数 0 或 1（不要传布尔值）
 TOKEN="your_jwt_token_here"
 
-curl -X POST http://localhost:8080/api/admin/articles \
+curl -X POST http://localhost:8080/api/admin/articles/save \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "articleTitle": "Go语言入门指南",
     "articleContent": "# Go语言简介\n\nGo是一门开源编程语言...",
-    "articleCover": "https://example.com/cover.jpg",
-    "categoryId": 1,
-    "tagName": ["Go", "后端"],
+    "articleCover": "https://ws.aqi125.cn/example/cover.jpg",
+    "categoryName": "技术",
+    "tagNames": ["Go", "后端"],
     "status": 1,
-    "isTop": false,
-    "isFeatured": false,
+    "isTop": 0,
+    "isFeatured": 1,
     "type": 1
   }'
+# 更新文章：在 body 中带上已有文章的 "id": 123，调用 /api/admin/articles/save（或 /update）即可
 ```
 
-#### 4. 上传图片 (需要认证)
+#### 4. 上传图片 (需要后台权限)
 
 ```bash
-# 上传文章封面或图片
-curl -X POST http://localhost:8080/api/admin/upload \
+# 上传文章封面或图片（multipart 字段名 file；通用上传接口 POST /api/admin/upload 也是字段 file）
+curl -X POST http://localhost:8080/api/admin/articles/images \
   -H "Authorization: Bearer $TOKEN" \
   -F "file=@/path/to/image.jpg"
 
-# 响应示例:
+# 响应示例（FileUploadDTO，上传限制见“文件上传”说明）:
 # {
 #   "code": 200,
+#   "flag": true,
 #   "data": {
-#     "url": "https://minio.example.com/aurora/2026/04/image.jpg",
+#     "url": "https://ws.aqi125.cn/aurora/uploads/xxx.jpg",
 #     "filename": "image.jpg",
 #     "size": 102400
 #   }
@@ -724,7 +759,6 @@ import (
     "bytes"
     "encoding/json"
     "fmt"
-    "io"
     "net/http"
 )
 
@@ -734,65 +768,46 @@ type LoginRequest struct {
 }
 
 type LoginResponse struct {
-    Code    int    `json:"code"`
-    Message string `json:"message"`
-    Data    struct {
-        AccessToken string `json:"accessToken"`
-        User        struct {
-            ID       int      `json:"id"`
-            Username string   `json:"username"`
-            RoleList []string `json:"roleList"`
-        } `json:"user"`
+    Code  int  `json:"code"`
+    Flag  bool `json:"flag"`
+    Data  struct {
+        Token     string `json:"token"`
+        ID        uint   `json:"id"`
+        UserInfoID uint  `json:"userInfoId"`
+        Username  string `json:"username"`
+        Nickname  string `json:"nickname"`
     } `json:"data"`
+    Message string `json:"message"`
 }
 
 func main() {
-    // 1. 登录获取 Token
-    loginReq := LoginRequest{
-        Username: "admin",
-        Password: "your_password",
-    }
-
-    reqBody, _ := json.Marshal(loginReq)
-    resp, err := http.Post(
-        "http://localhost:8080/api/users/login",
-        "application/json",
-        bytes.NewBuffer(reqBody),
-    )
-    if err != nil {
-        panic(err)
-    }
-    defer resp.Body.Close()
-
-    body, _ := io.ReadAll(resp.Body)
-    var loginResp LoginResponse
-    json.Unmarshal(body, &loginResp)
-
-    if loginResp.Code != 200 {
-        panic("登录失败: " + loginResp.Message)
-    }
-
-    token := loginResp.Data.AccessToken
-    fmt.Println("登录成功! Token:", token[:20]+"...")
-
-    // 2. 使用 Token 访问受保护接口
-    req, _ := http.NewRequest("GET", "http://localhost:8080/api/admin/articles", nil)
-    req.Header.Set("Authorization", "Bearer "+token)
+    body, _ := json.Marshal(LoginRequest{Username: "your_account", Password: "your_password"})
+    req, _ := http.NewRequest(http.MethodPost, "http://localhost:8080/api/users/login", bytes.NewReader(body))
     req.Header.Set("Content-Type", "application/json")
 
-    client := &http.Client{}
-    resp, err = client.Do(req)
+    resp, err := http.DefaultClient.Do(req)
     if err != nil {
         panic(err)
     }
     defer resp.Body.Close()
 
-    body, _ = io.ReadAll(resp.Body)
-    fmt.Println("文章列表:", string(body))
+    var lr LoginResponse
+    if err := json.NewDecoder(resp.Body).Decode(&lr); err != nil || !lr.Flag {
+        panic(fmt.Sprintf("login failed: err=%v message=%s", err, lr.Message))
+    }
+    token := lr.Data.Token
+
+    // 带 JWT 访问受保护接口
+    req2, _ := http.NewRequest(http.MethodGet, "http://localhost:8080/api/users/info/1", nil)
+    req2.Header.Set("Authorization", "Bearer "+token)
+    resp2, err := http.DefaultClient.Do(req2)
+    if err != nil {
+        panic(err)
+    }
+    defer resp2.Body.Close()
+    fmt.Println("protected status:", resp2.StatusCode)
 }
 ```
-
----
 
 ### JavaScript/TypeScript 示例
 
@@ -815,11 +830,11 @@ class AuroraAPI {
     });
 
     const data = await response.json();
-    if (data.code !== 200) {
-      throw new Error(data.message);
+    if (!data.flag) {
+      throw new Error(data.message || '登录失败');
     }
 
-    this.token = data.data.accessToken;
+    this.token = data.data.token;
     return this.token;
   }
 
@@ -1471,12 +1486,26 @@ PATCH: 向后兼容的 bug 修复
 
 ---
 
+## 后端关键行为与防回归约束（2026-12 全链路修复后）
+
+后续修改后端代码时请遵守以下已上线的约定，避免回归：
+
+1. **文章列表与权限**：公开列表接口只查询 `status = 1` 且 `is_delete = 0` 的文章；`status = 2` 为密码保护文章，详情在缺少有效 `X-Article-Access-Token` 时必须对正文脱敏。令牌绑定文章 ID + 客户端 IP + 2 小时过期时间，HMAC-SHA256 密钥为 `jwt.secret`。
+2. **上传逻辑**：`FileService.UploadSingle` 已接入真实对象存储上传（对象键 `aurora/uploads/{unix秒}_{16位随机串}{ext}`），不再返回伪路径；限制单文件 **≤10MB**，扩展名白名单（图片 jpg/jpeg/png/gif/webp/svg、视频 mp4/avi/mov、音频 mp3/wav/ogg、文档 pdf/doc/docx、压缩包 zip/rar）。MinIO 客户端未初始化时回退写入本地 `aurora/uploads/...`（容器内 `/app/aurora/uploads`）。返回结构 `FileUploadDTO`：`url`、`filename`、`size`。
+3. **分类/标签唯一性**：`CreateCategory`/`UpdateCategory` 与 `CreateTag`/`UpdateTag` 在应用层显式查重并捕获 DB 重复键错误（`gorm.ErrDuplicatedKey`），返回 `ErrCategoryNameExists`（内部码 811）/`ErrTagNameExists`（内部码 821）。`CategoryVO`/`TagVO` 含 `ID` 字段（json 键 `id`，`omitempty`），`SaveOrUpdate` 使用 `resolveUpdateID`（路径参数 `:id` > query `id` > body `ID`）判定更新分支，新增时前端传 `"id": null` 会绑定为 `0` 正常走新增。
+4. **文章更新部分字段保护**：`ArticleVO.IsTop` / `IsFeatured` 为 `*int8`（`oneof=0 1`）——传整数 `0`/`1`，不要传布尔值；指针区分“未传（保留原值）”与“显式置 0”；更新时未传封面/分类不会把原值清空。
+5. **评论点赞去重**：`LikeComment` 需登录（未登录拿不到有效用户 ID 或受 JWT 中间件拦截），底层用 Redis Set `comment:likes:{commentId}` 执行 `SAdd` 记录用户 ID（TTL 30 天）：首次 `SAdd` 返回 1 成功；重复点赞 `SAdd` 返回 0 返回错误 `"已经点赞过"`（对外 `flag:false`）。点赞数通过 `SCard` 统计。
+6. **定时任务校验**：`JobVO` 要求 `jobName`（≤100）、`invokeTarget`（≤255）、`cronExpression`（≤100）必填；`cronExpression` 用 `robfig/cron` 的 `cron.NewParser(cron.Second | cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor)` 校验，**采用 6 段带秒的格式**（如 `0 0/10 * * * *`），非法表达式返回 `"Cron表达式格式无效"`。注意 `PUT /api/admin/jobs` 的请求体是包装结构 `{"id": 1, "jobVO": { ...JobVO }}`，而 `POST /api/admin/jobs` 直接绑定 `JobVO`。
+7. **定时任务邮件与 SEO**：邮件 Subject/From 非 ASCII 自动做 RFC 2047 Base64 编码（分段 ≤76 字符、清除 CRLF 防注入），模板有效期参数传 `int64` 分钟；百度 SEO 推送仅当 `os.Getenv("BAIDU_SEO_TOKEN")` 非空时真正请求 `data.zz.baidu.com`，否则记录跳过日志。
+
 ## 数据库注意事项
 
 | 表 | 列 | 类型 | 说明 |
 |:---|:---|:-----|:-----|
 | `t_tag` | `tag_name` | `varchar(50)` | 已从 20 扩展至 50，Go 验证规则 `max=50` |
-| `t_category` | `category_name` | `varchar(50)` | 已从 20 扩展至 50，Go 验证规则 `max=50` |
+| `t_category` | `category_name` | `varchar(50)` | 已从 20 扩展至 50，Go 验证规则 `max=50`；生产已建唯一索引 `uk_category_name`（应用层同步查重） |
+| `t_category` | （索引）`uk_category_name` | `UNIQUE(category_name)` | 防止重名分类（BUG-009） |
+| `t_tag` | （索引）`uk_tag_name` | `UNIQUE(tag_name)` | 防止重名标签（BUG-009） |
 
 ---
 
@@ -1491,6 +1520,9 @@ PATCH: 向后兼容的 bug 修复
 | [`docs/MIGRATION_GUIDE.md`](docs/MIGRATION_GUIDE.md) | Java → Go 迁移指南 |
 | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) | 测试报告 |
 | [`.env.example`](.env.example) | 环境变量模板 |
+| [`docs/UPGRADE_OPERATIONS.md`](docs/UPGRADE_OPERATIONS.md) | 中间件升级与线上运维手册（含 2026-12 生产编排与发布实战记录） |
+| [`docs/ops/nginx.conf.server`](docs/ops/nginx.conf.server) | 线上 Nginx 完整参考配置（含 SPA 深链与短链共存规则） |
+| [`../项目部署文档.md`](../项目部署文档.md) | 全栈部署与当前生产运维手册 |
 | [`MinIO上传功能实现说明.md`](MinIO上传功能实现说明.md) | MinIO 上传实现说明 |
 
 ---
