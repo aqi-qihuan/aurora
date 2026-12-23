@@ -378,29 +378,24 @@ const visitRepo = (url) => {
 .portfolio-page { padding: 0; }
 
 /* 统计卡片 */
-.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 24px; }
-.stat-card {
-  background: var(--bg-base, #fff); border-radius: 16px; padding: 20px;
-  display: flex; align-items: center; gap: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border-default, #e5e7eb);
-  transition: all 0.3s ease;
-}
-.stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: var(--bg-elevated); border-radius: var(--radius-card, 14px); padding: 20px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-light); transition: all 0.3s ease; }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-glow); }
 .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
-.stat-icon.primary { background: linear-gradient(135deg, #3b82f6, #60a5fa); color: #fff; }
-.stat-icon.success { background: linear-gradient(135deg, #10b981, #34d399); color: #fff; }
-.stat-icon.warning { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #fff; }
-.stat-icon.danger { background: linear-gradient(135deg, #ef4444, #f87171); color: #fff; }
+.stat-icon.primary { background: var(--primary-light); color: var(--primary); }
+.stat-icon.success { background: var(--success-light); color: var(--success); }
+.stat-icon.warning { background: var(--warning-light); color: var(--warning); }
+.stat-icon.danger { background: var(--danger-light); color: var(--danger); }
 .stat-info { display: flex; flex-direction: column; gap: 2px; }
-.stat-value { font-size: 24px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1; }
-.stat-label { font-size: 13px; color: var(--text-secondary, #6b7280); }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1.2; }
+.stat-label { font-size: 12px; color: var(--text-secondary); }
 
 /* 主卡片 */
-.main-card { border-radius: 16px; border: 1px solid var(--border-default, #e5e7eb); box-shadow: 0 1px 3px rgba(0,0,0,0.05); background: var(--bg-base, #fff); }
-.main-card :deep(.el-card__body) { padding: 24px; }
+.main-card { border-radius: var(--radius-card, 14px); border: 1px solid var(--border-default, #e5e7eb); box-shadow: var(--shadow-sm); background: var(--bg-base, #fff); }
+.main-card :deep(.el-card__body) { padding: 20px; }
 
 /* 工具栏 */
-.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 16px; }
 .toolbar-left { display: flex; gap: 12px; }
 .toolbar-right { display: flex; align-items: center; gap: 12px; }
 .btn-sync { background: linear-gradient(135deg, #8b5cf6, #6366f1); border: none; border-radius: 10px; font-weight: 500; height: 40px; padding: 0 20px; transition: all 0.2s ease; }
@@ -412,11 +407,11 @@ const visitRepo = (url) => {
 .search-input :deep(.el-input__wrapper.is-focus) { box-shadow: 0 0 0 2px rgba(59,130,246,0.2), 0 0 0 1px #3b82f6; }
 
 /* 表格 */
-.modern-table { border-radius: 12px; overflow: hidden; border: 1px solid var(--border-default, #e5e7eb); }
-.modern-table :deep(.el-table__header-wrapper th) { background: var(--bg-elevated, #f9fafb); color: var(--text-secondary, #6b7280); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; padding: 16px 12px; border-bottom: 1px solid var(--border-default, #e5e7eb); }
+.modern-table { border-radius: var(--radius-lg, 12px); overflow: hidden; border: 1px solid var(--border-light); }
+.modern-table :deep(.el-table__header-wrapper th) { background: var(--bg-surface); color: var(--text-secondary); font-weight: 600; font-size: 13px; text-transform: none; letter-spacing: 0.02em; padding: 16px 12px; border-bottom: 1px solid var(--border-default, #e5e7eb); }
 .modern-table :deep(.el-table__body tr) { transition: all 0.2s ease; }
-.modern-table :deep(.el-table__body tr:hover > td) { background: var(--bg-hover, #f3f4f6) !important; }
-.modern-table :deep(.el-table__body td) { padding: 16px 12px; border-bottom: 1px solid var(--border-light, #f3f4f6); }
+.modern-table :deep(.el-table__body tr:hover > td) { background: var(--primary-light) !important; }
+.modern-table :deep(.el-table__body td) { padding: 14px 12px; border-bottom: 1px solid var(--border-light); }
 
 /* 仓库信息 */
 .repo-info-cell { display: flex; align-items: center; gap: 14px; }
@@ -462,21 +457,21 @@ const visitRepo = (url) => {
 
 /* 对话框 */
 .modern-dialog :deep(.el-dialog__header) { display: none; }
-.modern-dialog :deep(.el-dialog__body) { padding: 32px 32px 24px; }
-.modern-dialog :deep(.el-dialog__footer) { padding: 0 32px 32px; }
-.dialog-icon-wrapper { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 20px; }
-.dialog-icon-wrapper.primary { background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #3b82f6; }
-.dialog-icon-wrapper.danger { background: linear-gradient(135deg, #fef2f2, #fee2e2); color: #ef4444; }
+.modern-dialog :deep(.el-dialog__body) { padding: 24px; }
+.modern-dialog :deep(.el-dialog__footer) { padding: 0 24px 24px; border-top: none; }
+.dialog-icon-wrapper { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 16px; }
+.dialog-icon-wrapper.primary { background: var(--primary-light); color: var(--primary); }
+.dialog-icon-wrapper.danger { background: var(--danger-light); color: var(--danger); }
 .dialog-content { text-align: center; }
-.dialog-content h3 { font-size: 20px; font-weight: 600; color: var(--text-primary, #1f2937); margin: 0 0 8px; }
+.dialog-content h3 { font-size: 18px; font-weight: 600; color: var(--text-primary, #1f2937); margin: 0 0 8px; }
 .dialog-content p { font-size: 14px; color: var(--text-secondary, #6b7280); margin: 0; }
 .dialog-subtitle { font-family: 'SF Mono', monospace; margin-bottom: 20px !important; }
 .dialog-footer { display: flex; gap: 12px; justify-content: center; }
-.btn-cancel { border-radius: 10px; height: 44px; padding: 0 24px; font-weight: 500; }
-.btn-confirm { background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; border-radius: 10px; height: 44px; padding: 0 24px; font-weight: 500; }
-.btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.4); }
-.btn-confirm-danger { background: linear-gradient(135deg, #ef4444, #dc2626); border: none; border-radius: 10px; height: 44px; padding: 0 24px; font-weight: 500; }
-.btn-confirm-danger:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(239,68,68,0.4); }
+.btn-cancel { border-radius: 8px; height: 38px; padding: 0 20px; font-weight: 500; }
+.btn-confirm { border-radius: 8px; height: 38px; padding: 0 20px; font-weight: 500; }
+
+.btn-confirm-danger { border-radius: 8px; height: 38px; padding: 0 20px; font-weight: 500; }
+
 
 /* 表单 */
 .portfolio-form { margin-top: 20px; text-align: left; }
@@ -492,8 +487,8 @@ const visitRepo = (url) => {
 [data-theme="dark"] .stat-value { color: var(--text-primary, #f9fafb); }
 [data-theme="dark"] .stat-label { color: var(--text-secondary, #9ca3af); }
 [data-theme="dark"] .main-card { background: var(--bg-base, #1f2937); border-color: var(--border-default, #374151); }
-[data-theme="dark"] .modern-table :deep(.el-table__header-wrapper th) { background: var(--bg-elevated, #374151); color: var(--text-secondary, #9ca3af); }
-[data-theme="dark"] .modern-table :deep(.el-table__body tr:hover > td) { background: var(--bg-hover, #374151) !important; }
+[data-theme="dark"] .modern-table :deep(.el-table__header-wrapper th) { background: var(--bg-surface) !important; color: var(--text-secondary) !important; font-weight: 600; font-size: 13px; border-bottom: 1px solid var(--border-light) !important; letter-spacing: 0.02em; }
+[data-theme="dark"] .modern-table :deep(.el-table__body tr:hover > td) { background: var(--primary-light) !important; box-shadow: none; }
 [data-theme="dark"] .repo-name { color: var(--text-primary, #f9fafb); }
 [data-theme="dark"] .star-cell { color: var(--text-primary, #f9fafb); }
 [data-theme="dark"] .action-btn.edit { background: rgba(59,130,246,0.15); }

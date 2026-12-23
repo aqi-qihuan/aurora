@@ -26,7 +26,7 @@ export default defineComponent({
     })
     let toggleStyle = reactive({
       transform: '',
-      background: '#6e40c9'
+      background: 'var(--text-dim)'
     })
     let toggleStatus = status.value
     const changeStatus = () => {
@@ -37,7 +37,7 @@ export default defineComponent({
     const changeTransform = () => {
       const transform = toggleStatus ? '18px' : '0'
       toggleStyle.transform = `translateX(${transform})`
-      const backgroundColor = toggleStatus ? '#6e40c9' : '#100E16'
+      const backgroundColor = toggleStatus ? 'var(--text-accent)' : 'var(--text-dim)'
       toggleStyle.background = backgroundColor
     }
     return {
@@ -53,20 +53,25 @@ export default defineComponent({
   @apply relative;
   width: 40px;
   height: 22px;
-  background-color: var(--background-primary);
-  border-radius: 24px;
-  border: 3px solid rgba(110, 64, 201, 0.35);
+  background-color: var(--accent-soft);
+  border-radius: 9999px;
+  border: 1px solid var(--card-border);
   box-sizing: border-box;
-  transition: background-color 250ms ease;
+  transition: background-color 200ms ease, border-color 200ms ease;
 }
 .slider {
-  top: -6px;
-  left: -6px;
-  width: 28px;
-  height: 28px;
-  background-color: #6e40c9;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  transition: all 250ms cubic-bezier(0.4, 0.03, 0, 1) 0s;
-  @apply absolute shadow-lg;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-contrast, #ffffff);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 200ms ease, background-color 200ms ease;
+  @apply absolute;
 }
 </style>

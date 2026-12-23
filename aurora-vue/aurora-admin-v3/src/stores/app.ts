@@ -3,6 +3,7 @@
  * 管理主题、侧边栏、布局、标签页等应用级状态。
  */
 import { defineStore } from 'pinia'
+import { applyAccentColor } from '@/utils/themeColor'
 import { ref, computed, watch } from 'vue'
 import { useUserStore } from './user'
 
@@ -24,7 +25,7 @@ export const useAppStore = defineStore('app', () => {
 
   const isDark = ref<boolean>(false)
   const sidebarOpen = ref<boolean>(true)
-  const themeColor = ref<string>('#409EFF')
+  const themeColor = ref<string>('#3B82F6')
   const themeMode = ref<ThemeMode>('system')
   const sidebarWidth = ref<number>(210)
   const showSettings = ref<boolean>(false)
@@ -110,22 +111,8 @@ export const useAppStore = defineStore('app', () => {
    * 应用主题色
    */
   const applyThemeColor = (color: string): void => {
-    document.documentElement.style.setProperty('--el-color-primary', color)
-    // 生成浅色变量
-    for (let i = 1; i <= 9; i++) {
-      document.documentElement.style.setProperty(
-        `--el-color-primary-light-${i}`,
-        mixColor(color, '#ffffff', i / 10)
-      )
-    }
-  }
-
-  /**
-   * 混合颜色
-   */
-  const mixColor = (color1: string, color2: string, weight: number): string => {
-    // Simplified color mixing - in production, use a proper color lib
-    return color1 // placeholder
+    applyAccentColor(color)
+    localStorage.setItem('theme-color', color)
   }
 
   /**
@@ -134,7 +121,7 @@ export const useAppStore = defineStore('app', () => {
   const resetAppState = (): void => {
     isDark.value = false
     sidebarOpen.value = true
-    themeColor.value = '#409EFF'
+    themeColor.value = '#3B82F6'
     themeMode.value = 'system'
     showSettings.value = false
   }
@@ -144,7 +131,7 @@ export const useAppStore = defineStore('app', () => {
    */
   const initAppState = (): void => {
     const savedMode = localStorage.getItem('theme-mode') as ThemeMode | null
-    const savedColor = localStorage.getItem('theme-color')
+    const savedColor = localStorage.getItem('aurora-accent-color') || localStorage.getItem('theme-color')
 
     if (savedMode) {
       themeMode.value = savedMode

@@ -392,46 +392,19 @@ const check = (log) => {
 }
 
 /* ========== 统计卡片 ========== */
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.stat-card {
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border-color, #ebeef5);
-  border-radius: 12px;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  transition: all 0.25s ease;
-}
-.stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
-.stat-icon {
-  width: 46px; height: 46px; border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 20px; flex-shrink: 0;
-}
-.stat-icon.primary { background: linear-gradient(135deg, #e8f0fe, #d2e3fc); color: #1a73e8; }
-.stat-icon.success { background: linear-gradient(135deg, #e6f4ea, #ceead6); color: #1e8e3e; }
-.stat-icon.warning { background: linear-gradient(135deg, #fef7e0, #fde293); color: #e65100; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-card, 14px); padding: 20px; display: flex; align-items: center; gap: 14px; transition: all 0.25s ease; box-shadow: var(--shadow-sm); }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-glow); }
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.stat-icon.primary { background: var(--primary-light); color: var(--primary); }
+.stat-icon.success { background: var(--success-light); color: var(--success); }
+.stat-icon.warning { background: var(--warning-light); color: var(--warning); }
 .stat-info { display: flex; flex-direction: column; }
-.stat-value { font-size: 24px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1.2; }
-.stat-label { font-size: 13px; color: var(--text-secondary, #6b7280); margin-top: 2px; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1.2; }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
 /* ========== 工具栏 ========== */
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border-color, #ebeef5);
-  border-radius: 12px;
-  padding: 14px 20px;
-  margin-bottom: 16px;
-}
+.toolbar { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card, #fff); border: 1px solid var(--border-color, #ebeef5); border-radius: 12px; padding: 14px 20px; margin-bottom: 16px; }
 .toolbar-left { display: flex; align-items: center; gap: 10px; }
 .toolbar-right { display: flex; align-items: center; gap: 8px; }
 .toolbar-divider { width: 1px; height: 20px; background: var(--border-color, #e5e7eb); }
@@ -459,7 +432,7 @@ const check = (log) => {
   border-radius: 6px; transition: all 0.2s;
 }
 .select-all.active { background: #fef2f2; color: #dc2626; }
-.select-all input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1a73e8; cursor: pointer; }
+.select-all input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
 .select-badge {
   background: #dc2626; color: #fff; font-size: 11px;
   padding: 0 6px; border-radius: 10px; min-width: 20px;
@@ -484,7 +457,7 @@ const check = (log) => {
   background: var(--bg-card, #fff); outline: none;
   transition: all 0.2s;
 }
-.search-input:focus { border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+.search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
 .search-input::placeholder { color: var(--text-tertiary, #9ca3af); }
 
 /* ========== 表格 ========== */
@@ -523,7 +496,7 @@ const check = (log) => {
 .data-table tbody tr.row-selected { background: #eff6ff; }
 .data-table tbody tr:last-child td { border-bottom: none; }
 .col-check { width: 40px; text-align: center !important; }
-.col-check input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1a73e8; cursor: pointer; }
+.col-check input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
 .col-module { min-width: 100px; }
 .col-type { min-width: 80px; }
 .col-desc { min-width: 120px; max-width: 200px; }
@@ -568,7 +541,7 @@ const check = (log) => {
 .user-avatar {
   width: 28px; height: 28px; border-radius: 8px;
   background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
-  color: #1a73e8; font-size: 12px; font-weight: 600;
+  color: var(--primary); font-size: 12px; font-weight: 600;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
@@ -606,20 +579,20 @@ const check = (log) => {
   width: 42px; height: 42px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center; font-size: 20px;
 }
-.dialog-icon.primary { background: linear-gradient(135deg, #e8f0fe, #d2e3fc); color: #1a73e8; }
+.dialog-icon.primary { background: var(--primary-light); color: var(--primary); }
 .dialog-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--text-primary, #1f2937); }
 .dialog-subtitle { margin: 3px 0 0; font-size: 13px; color: var(--text-secondary, #6b7280); }
 .dialog-footer { display: flex; justify-content: flex-end; gap: 8px; }
 
 .detail-dialog :deep(.el-dialog) { border-radius: 16px; }
-.detail-dialog :deep(.el-dialog__header) { padding: 24px 24px 0; margin: 0; }
-.detail-dialog :deep(.el-dialog__body) { padding: 16px 24px; }
-.detail-dialog :deep(.el-dialog__footer) { padding: 16px 24px; border-top: 1px solid var(--border-color, #f0f0f0); }
+.detail-dialog :deep(.el-dialog__header) { padding: 16px 20px; margin: 0; background: transparent; }
+.detail-dialog :deep(.el-dialog__body) { padding: 20px 24px; }
+.detail-dialog :deep(.el-dialog__footer) { padding: 14px 20px; border-top: 1px solid var(--border-light); }
 
 .delete-dialog :deep(.el-dialog) { border-radius: 16px; }
-.delete-dialog :deep(.el-dialog__header) { padding: 24px 24px 0; margin: 0; }
-.delete-dialog :deep(.el-dialog__body) { padding: 16px 24px; }
-.delete-dialog :deep(.el-dialog__footer) { padding: 16px 24px; border-top: 1px solid var(--border-color, #f0f0f0); }
+.delete-dialog :deep(.el-dialog__header) { padding: 16px 20px; margin: 0; background: transparent; }
+.delete-dialog :deep(.el-dialog__body) { padding: 20px 24px; }
+.delete-dialog :deep(.el-dialog__footer) { padding: 14px 20px; border-top: 1px solid var(--border-light); }
 
 /* ========== 详情网格 ========== */
 .detail-grid {

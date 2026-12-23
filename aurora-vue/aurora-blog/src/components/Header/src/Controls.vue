@@ -40,7 +40,7 @@
       <ThemeToggle />
     </span>
   </div>
-  <el-dialog v-model="loginDialogVisible" width="30%" :fullscreen="isMobile" class="auth-dialog">
+  <el-dialog v-model="loginDialogVisible" width="420px" :fullscreen="isMobile" class="auth-dialog">
     <div class="dialog-header">
       <svg-icon icon-class="author" class="dialog-icon" />
       <h3 class="dialog-title">欢迎回来</h3>
@@ -73,7 +73,7 @@
       </div>
     </el-form>
   </el-dialog>
-  <el-dialog v-model="registerDialogVisible" width="30%" :fullscreen="isMobile" class="auth-dialog">
+  <el-dialog v-model="registerDialogVisible" width="420px" :fullscreen="isMobile" class="auth-dialog">
     <div class="dialog-header">
       <svg-icon icon-class="people" class="dialog-icon" />
       <h3 class="dialog-title">创建账号</h3>
@@ -101,7 +101,7 @@
       </div>
     </el-form>
   </el-dialog>
-  <el-dialog v-model="forgetPasswordDialogVisible" width="30%" :fullscreen="isMobile" class="auth-dialog">
+  <el-dialog v-model="forgetPasswordDialogVisible" width="420px" :fullscreen="isMobile" class="auth-dialog">
     <div class="dialog-header">
       <svg-icon icon-class="shield" class="dialog-icon" />
       <h3 class="dialog-title">重置密码</h3>
@@ -129,7 +129,7 @@
       </div>
     </el-form>
   </el-dialog>
-  <el-dialog v-model="articlePasswordDialogVisible" width="30%" :fullscreen="isMobile" class="auth-dialog">
+  <el-dialog v-model="articlePasswordDialogVisible" width="420px" :fullscreen="isMobile" class="auth-dialog">
     <div class="dialog-header">
       <svg-icon icon-class="lock" class="dialog-icon" />
       <h3 class="dialog-title">受密码保护</h3>
@@ -390,22 +390,20 @@ export default defineComponent({
 })
 </script>
 <style lang="scss">
-.auth-dialog .el-dialog {
-  border-radius: 1rem !important;
+.el-dialog.auth-dialog {
+  border-radius: var(--radius-card) !important;
   overflow: hidden;
-  background: var(--glass-bg) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: 0 8px 48px rgba(0, 0, 0, 0.4) !important;
+  background: var(--background-secondary) !important;
+  border: 1px solid var(--card-border) !important;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.28) !important;
 }
 
-.auth-dialog .el-dialog__header {
+.el-dialog.auth-dialog .el-dialog__header {
   display: none;
 }
 
-.auth-dialog .el-dialog__body {
-  padding: 2rem 2.5rem !important;
+.el-dialog.auth-dialog .el-dialog__body {
+  padding: 1.75rem 2rem !important;
 }
 
 .el-dialog__headerbtn {
@@ -425,13 +423,13 @@ export default defineComponent({
 
 .el-input__inner {
   color: var(--text-normal) !important;
-  background-color: var(--background-primary) !important;
+  background-color: transparent !important;
   transition: border-color 0.25s ease !important;
 }
 
 .el-input__wrapper {
-  background: var(--background-primary) !important;
-  border-radius: 0.5rem !important;
+  background: var(--background-primary-alt) !important;
+  border-radius: var(--radius-control) !important;
   box-shadow: none !important;
   border: 1px solid var(--glass-border) !important;
   transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
@@ -443,7 +441,7 @@ export default defineComponent({
 
 .el-input__wrapper.is-focus {
   border-color: var(--text-accent) !important;
-  box-shadow: 0 0 0 2px rgba(200, 170, 110, 0.15) !important;
+  box-shadow: 0 0 0 3px rgba(var(--text-accent-rgb), 0.15) !important;
 }
 </style>
 <style lang="scss" scoped>
@@ -473,7 +471,7 @@ export default defineComponent({
 }
 
 .dialog-subtitle {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   color: var(--text-dim);
   margin: 0;
 }
@@ -488,9 +486,9 @@ export default defineComponent({
   justify-content: center;
   width: 100%;
   padding: 0.65rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   font-weight: 500;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   border: none;
   outline: none;
   cursor: pointer;
@@ -509,15 +507,16 @@ export default defineComponent({
 
 .auth-btn-primary {
   background: var(--text-accent);
-  color: var(--background-primary);
-  box-shadow: 0 4px 14px rgba(200, 170, 110, 0.3);
+  color: var(--accent-contrast, #ffffff);
+  box-shadow: 0 4px 14px rgba(var(--text-accent-rgb), 0.2);
 
   &:hover {
-    box-shadow: 0 6px 20px rgba(200, 170, 110, 0.4), var(--glow-gold);
+    background: var(--text-a-hover);
+    box-shadow: 0 8px 22px rgba(var(--text-accent-rgb), 0.28);
   }
 
   &:active {
-    box-shadow: 0 2px 8px rgba(200, 170, 110, 0.2);
+    box-shadow: 0 2px 8px rgba(var(--text-accent-rgb), 0.18);
   }
 }
 
@@ -551,14 +550,14 @@ export default defineComponent({
 .divider-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--text-dim), transparent);
-  opacity: 0.2;
+  background: var(--card-border);
+  opacity: 1;
 }
 
 .divider-text {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--text-dim);
-  opacity: 0.5;
+  opacity: 0.85;
   white-space: nowrap;
 }
 
@@ -571,7 +570,7 @@ export default defineComponent({
 .auth-link {
   color: var(--text-dim);
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   transition: color 0.2s ease;
 
   &:hover {

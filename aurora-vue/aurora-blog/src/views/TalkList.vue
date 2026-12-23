@@ -188,7 +188,7 @@ export default defineComponent({
   margin-left: 12px;
 }
 .user-nickname {
-  font-weight: 530;
+  font-weight: 500;
   color: var(--text-bright);
   transition: color 0.2s ease;
 }
@@ -208,7 +208,7 @@ export default defineComponent({
   line-height: 1.75;
   white-space: pre-line;
   word-wrap: break-word;
-  word-break: break-all;
+  overflow-wrap: break-word; word-break: normal;
   color: var(--text-normal);
 }
 .talk-images {

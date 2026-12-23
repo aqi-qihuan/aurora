@@ -288,7 +288,7 @@ export default defineComponent({
 }
 
 .drawer-subtitle {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--text-dim);
   margin: 0;
 }
@@ -310,7 +310,7 @@ export default defineComponent({
   cursor: pointer;
   outline: none;
   background: none;
-  border: 3px solid rgba(var(--text-accent-rgb, 100, 149, 237), 0.25);
+  border: 3px solid rgba(var(--text-accent-rgb, 14, 155, 184), 0.25);
   padding: 4px;
   transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -361,7 +361,7 @@ export default defineComponent({
 
   :deep(.el-form-item__label) {
     color: var(--text-normal);
-    font-size: 0.85rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     width: 56px !important;
     text-align: left;
@@ -370,9 +370,9 @@ export default defineComponent({
 
   :deep(.el-input__wrapper) {
     background: var(--background-primary-alt) !important;
-    border-radius: 0.5rem !important;
+    border-radius: var(--radius-control) !important;
     box-shadow: none !important;
-    border: 1px solid transparent !important;
+    border: 1px solid var(--card-border) !important;
     transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
   }
 
@@ -382,12 +382,12 @@ export default defineComponent({
 
   :deep(.el-input__wrapper.is-focus) {
     border-color: var(--text-accent) !important;
-    box-shadow: 0 0 0 2px rgba(var(--text-accent-rgb, 100, 149, 237), 0.15) !important;
+    box-shadow: 0 0 0 2px rgba(var(--text-accent-rgb, 14, 155, 184), 0.15) !important;
   }
 
   :deep(.el-input__inner) {
     color: var(--text-normal) !important;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
 
   :deep(.el-input-group__append) {
@@ -401,7 +401,7 @@ export default defineComponent({
 .email-action {
   color: var(--text-accent);
   cursor: pointer;
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   transition: opacity 0.2s ease;
 
@@ -419,11 +419,11 @@ export default defineComponent({
   margin: 0.5rem 0 0.75rem;
   border-radius: 0.625rem;
   background: var(--background-primary-alt);
-  border: 1px solid rgba(var(--text-dim-rgb, 148, 163, 184), 0.08);
+  border: 1px solid var(--card-border);
   transition: border-color 0.25s ease;
 
   &:hover {
-    border-color: rgba(var(--text-dim-rgb, 148, 163, 184), 0.18);
+    border-color: rgba(var(--text-accent-rgb), 0.3);
   }
 }
 
@@ -434,7 +434,7 @@ export default defineComponent({
 }
 
 .subscribe-label {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-normal);
 }
@@ -458,7 +458,7 @@ export default defineComponent({
   padding: 0.6rem 1.75rem;
   border-radius: 0.5rem;
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   border: none;
   outline: none;
   cursor: pointer;
@@ -486,7 +486,7 @@ export default defineComponent({
   outline: none;
   cursor: pointer;
   color: var(--text-accent);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   padding: 0 0.5rem;
   transition: opacity 0.2s ease;
@@ -502,21 +502,6 @@ export default defineComponent({
   }
 }
 
-// Email dialog
-.email-dialog {
-  :deep(.el-dialog) {
-    border-radius: 1rem !important;
-    overflow: hidden;
-  }
-
-  :deep(.el-dialog__header) {
-    display: none;
-  }
-
-  :deep(.el-dialog__body) {
-    padding: 2rem 2.25rem !important;
-  }
-}
 
 .dialog-header {
   text-align: center;
@@ -538,7 +523,7 @@ export default defineComponent({
 }
 
 .dialog-subtitle {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--text-dim);
   margin: 0;
 }
@@ -550,9 +535,9 @@ export default defineComponent({
 
   :deep(.el-input__wrapper) {
     background: var(--background-primary-alt) !important;
-    border-radius: 0.5rem !important;
+    border-radius: var(--radius-control) !important;
     box-shadow: none !important;
-    border: 1px solid transparent !important;
+    border: 1px solid var(--card-border) !important;
     transition: border-color 0.25s ease, box-shadow 0.25s ease !important;
   }
 
@@ -562,12 +547,12 @@ export default defineComponent({
 
   :deep(.el-input__wrapper.is-focus) {
     border-color: var(--text-accent) !important;
-    box-shadow: 0 0 0 2px rgba(var(--text-accent-rgb, 100, 149, 237), 0.15) !important;
+    box-shadow: 0 0 0 2px rgba(var(--text-accent-rgb, 14, 155, 184), 0.15) !important;
   }
 
   :deep(.el-input__inner) {
     color: var(--text-normal) !important;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
 
   :deep(.el-input-group__append) {
@@ -575,5 +560,24 @@ export default defineComponent({
     border: none;
     box-shadow: none;
   }
+}
+</style>
+
+<style lang="scss">
+.el-dialog.email-dialog {
+  border-radius: var(--radius-card) !important;
+  overflow: hidden;
+  background: var(--background-secondary) !important;
+  border: 1px solid var(--card-border) !important;
+}
+.el-dialog.email-dialog .el-dialog__header {
+  display: none;
+}
+.el-dialog.email-dialog .el-dialog__body {
+  padding: 1.75rem 2rem !important;
+}
+.el-drawer.user-center-drawer {
+  max-width: 92vw;
+  background-color: var(--background-secondary) !important;
 }
 </style>

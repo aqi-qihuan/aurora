@@ -3,8 +3,8 @@
     <div class="post-header">
       <h1 class="post-title text-white uppercase">{{ tagName }}</h1>
     </div>
-    <div class="bg-ob-deep-800 px-14 py-16 rounded-2xl shadow-xl block min-h-screen">
-      <ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
+    <div class="inner-page-base bg-ob-deep-800 block p-5 md:p-8 lg:px-12 lg:py-12 min-h-[60vh]">
+      <ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
         <template v-if="haveArticles === true">
           <li v-for="article in articles" :key="article.id">
             <ArticleCard class="tag-article" :data="article" />
@@ -110,7 +110,7 @@ export default defineComponent({
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
-      -webkit-line-clamp: 5;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
     }
     .article-footer {

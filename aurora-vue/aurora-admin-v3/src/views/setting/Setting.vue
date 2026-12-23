@@ -301,7 +301,7 @@ const updatePassword = () => {
 }
 .header-bg {
   height: 120px;
-  background: linear-gradient(135deg, #1a73e8, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, var(--primary), #6366f1, #8b5cf6);
   position: relative;
   overflow: hidden;
 }
@@ -340,7 +340,7 @@ const updatePassword = () => {
   align-items: center;
   justify-content: center;
 }
-.avatar-placeholder .el-icon { font-size: 36px; color: #1a73e8; }
+.avatar-placeholder .el-icon { font-size: 36px; color: var(--primary); }
 .avatar-edit {
   position: absolute;
   bottom: 4px;
@@ -348,7 +348,7 @@ const updatePassword = () => {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #1a73e8;
+  background: var(--primary);
   color: #fff;
   display: flex;
   align-items: center;
@@ -382,9 +382,9 @@ const updatePassword = () => {
   margin-top: 8px;
   font-size: 13px;
 }
-.profile-meta .el-icon { color: #1a73e8; font-size: 14px; }
+.profile-meta .el-icon { color: var(--primary); font-size: 14px; }
 .profile-meta a {
-  color: #1a73e8;
+  color: var(--primary);
   text-decoration: none;
   max-width: 300px;
   white-space: nowrap;
@@ -425,8 +425,8 @@ const updatePassword = () => {
 }
 .tab-item:hover { color: var(--text-primary, #1f2937); }
 .tab-item.active {
-  color: #1a73e8;
-  border-bottom-color: #1a73e8;
+  color: var(--primary);
+  border-bottom-color: var(--primary);
 }
 .tab-item .el-icon { font-size: 16px; }
 
@@ -446,7 +446,7 @@ const updatePassword = () => {
   height: 42px;
   border-radius: 12px;
   background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
-  color: #1a73e8;
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -483,7 +483,7 @@ const updatePassword = () => {
   outline: none;
   transition: all 0.2s;
 }
-.form-input:focus { border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
 .form-input::placeholder { color: var(--text-tertiary, #9ca3af); }
 .form-input.has-icon { padding-right: 40px; }
 .form-input.input-error { border-color: #ef4444; }
@@ -502,7 +502,7 @@ const updatePassword = () => {
   transition: all 0.2s;
   box-sizing: border-box;
 }
-.form-textarea:focus { border-color: #1a73e8; box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
+.form-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,0.1); }
 .form-textarea::placeholder { color: var(--text-tertiary, #9ca3af); }
 .char-count {
   font-size: 12px;
@@ -590,35 +590,31 @@ const updatePassword = () => {
   transition: all 0.2s;
 }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary {
-  background: linear-gradient(135deg, #1a73e8, #4285f4);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(26,115,232,0.25);
-}
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(26,115,232,0.25); border-radius: 8px; border: none; }
 .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,115,232,0.35); }
 
 /* ========== 暗色模式 ========== */
 [data-theme="dark"] .profile-header {
-  border-color: rgba(0, 212, 255, 0.2);
+  border-color: rgba(14, 165, 233, 0.2);
   background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(27, 35, 54, 0.5) 100%);
 }
 [data-theme="dark"] .profile-card { background: var(--bg-card, #1e293b); }
 [data-theme="dark"] .user-avatar {
-  border-color: rgba(0, 212, 255, 0.3);
-  box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+  border-color: rgba(14, 165, 233, 0.3);
+  box-shadow: 0 0 15px rgba(14, 165, 233, 0.2);
 }
 [data-theme="dark"] .avatar-placeholder {
-  border-color: rgba(0, 212, 255, 0.2);
-  background: linear-gradient(135deg, rgba(0, 212, 255, 0.08), rgba(0, 212, 255, 0.03));
+  border-color: rgba(14, 165, 233, 0.2);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(14, 165, 233, 0.03));
 }
-[data-theme="dark"] .avatar-placeholder .el-icon { color: var(--neon-blue, #00D4FF); }
+[data-theme="dark"] .avatar-placeholder .el-icon { color: var(--neon-blue, var(--neon-blue)); }
 [data-theme="dark"] .settings-card {
   background: var(--bg-card, #1e293b);
   border-color: var(--border-color, #334155);
 }
 [data-theme="dark"] .settings-card:hover {
-  border-color: rgba(0, 212, 255, 0.2);
-  box-shadow: 0 0 15px rgba(0, 212, 255, 0.08);
+  border-color: rgba(14, 165, 233, 0.2);
+  box-shadow: 0 0 15px rgba(14, 165, 233, 0.08);
 }
 [data-theme="dark"] .tab-nav {
   background: var(--bg-body, #0f172a);
@@ -626,13 +622,13 @@ const updatePassword = () => {
 }
 [data-theme="dark"] .tab-item { color: var(--text-tertiary, #94a3b8); transition: all 0.25s ease; }
 [data-theme="dark"] .tab-item:hover {
-  color: var(--neon-blue, #00D4FF);
-  background: rgba(0, 212, 255, 0.05);
+  color: var(--neon-blue, var(--neon-blue));
+  background: rgba(14, 165, 233, 0.05);
 }
 [data-theme="dark"] .tab-item.active {
-  color: var(--neon-blue, #00D4FF);
-  border-bottom-color: var(--neon-blue, #00D4FF);
-  box-shadow: 0 2px 10px rgba(0, 212, 255, 0.2);
+  color: var(--neon-blue, var(--neon-blue));
+  border-bottom-color: var(--neon-blue, var(--neon-blue));
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.2);
 }
 [data-theme="dark"] .form-input,
 [data-theme="dark"] .form-textarea {
@@ -643,21 +639,21 @@ const updatePassword = () => {
 }
 [data-theme="dark"] .form-input:focus,
 [data-theme="dark"] .form-textarea:focus {
-  border-color: var(--neon-blue, #00D4FF);
-  box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.15), 0 0 12px rgba(0, 212, 255, 0.2);
+  border-color: var(--neon-blue, var(--neon-blue));
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.15), 0 0 12px rgba(14, 165, 233, 0.2);
 }
 [data-theme="dark"] .form-input.input-error { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15); }
 [data-theme="dark"] .input-toggle { color: var(--text-tertiary, #64748b); }
-[data-theme="dark"] .input-toggle:hover { color: var(--neon-blue, #00D4FF); }
+[data-theme="dark"] .input-toggle:hover { color: var(--neon-blue, var(--neon-blue)); }
 [data-theme="dark"] .strength-seg { background: var(--border-color, #334155); }
 [data-theme="dark"] .strength-seg.active { background: var(--neon-green, #00FF88); box-shadow: 0 0 8px rgba(0, 255, 136, 0.3); }
 [data-theme="dark"] .form-actions { border-top-color: var(--border-color, #334155); }
 [data-theme="dark"] .profile-meta a {
-  color: var(--neon-blue, #00D4FF);
+  color: var(--neon-blue, var(--neon-blue));
   transition: all 0.2s ease;
 }
 [data-theme="dark"] .profile-meta a:hover {
-  text-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+  text-shadow: 0 0 8px rgba(14, 165, 233, 0.4);
 }
 
 /* ========== 响应式 ========== */

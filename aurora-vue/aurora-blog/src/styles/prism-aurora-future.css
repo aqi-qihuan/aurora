@@ -1,38 +1,38 @@
 :root {
-  --background: #1a1a1a;
-  --comment: #6c6d72;
-  --foreground: #cccccc;
-  --selection: #44475a;
-  --cyan: #4ac7fd;
-  --green: #61ffb0;
-  --orange: #ffb86c;
-  --pink: #f656f6;
-  --purple: #9550f6;
-  --red: #ff5882;
-  --yellow: #f1e75d;
-  --subs: #3f4144;
-  --background-30: #282a3633;
-  --comment-30: #6272a433;
-  --foreground-30: #f8f8f233;
-  --selection-30: #44475a33;
-  --cyan-30: #8be9fd33;
-  --green-30: #50fa7b33;
-  --orange-30: #ffb86c33;
-  --pink-30: #ff79c633;
-  --purple-30: #bd93f933;
-  --red-30: #ff555533;
-  --yellow-30: #f1fa8c33;
-  --background-40: #282a3666;
-  --comment-40: #6272a466;
-  --foreground-40: #f8f8f266;
-  --selection-40: #44475a66;
-  --cyan-40: #8be9fd66;
-  --green-40: #50fa7b66;
-  --orange-40: #ffb86c66;
-  --pink-40: #ff79c666;
-  --purple-40: #bd93f966;
-  --red-40: #ff555566;
-  --yellow-40: #f1fa8c66;
+  --prism-background: #131824;
+  --prism-comment: #8492a6;
+  --prism-foreground: #dbe4f0;
+  --prism-selection: #44475a;
+  --prism-cyan: #4ac7fd;
+  --prism-green: #61ffb0;
+  --prism-orange: #ffb86c;
+  --prism-pink: #f472b6;
+  --prism-purple: #c084fc;
+  --prism-red: #ff5882;
+  --prism-yellow: #f1e75d;
+  --prism-subs: #3f4144;
+  --prism-background-30: #282a3633;
+  --prism-comment-30: #6272a433;
+  --prism-foreground-30: #f8f8f233;
+  --prism-selection-30: #44475a33;
+  --prism-cyan-30: #8be9fd33;
+  --prism-green-30: #50fa7b33;
+  --prism-orange-30: #ffb86c33;
+  --prism-pink-30: #ff79c633;
+  --prism-purple-30: #bd93f933;
+  --prism-red-30: #ff555533;
+  --prism-yellow-30: #f1fa8c33;
+  --prism-background-40: #282a3666;
+  --prism-comment-40: #6272a466;
+  --prism-foreground-40: #f8f8f266;
+  --prism-selection-40: #44475a66;
+  --prism-cyan-40: #8be9fd66;
+  --prism-green-40: #50fa7b66;
+  --prism-orange-40: #ffb86c66;
+  --prism-pink-40: #ff79c666;
+  --prism-purple-40: #bd93f966;
+  --prism-red-40: #ff555566;
+  --prism-yellow-40: #f1fa8c66;
 }
 pre::-webkit-scrollbar {
   width: 0.5em;
@@ -43,7 +43,7 @@ pre::-webkit-scrollbar-track {
   border-radius: 0;
 }
 pre::-webkit-scrollbar-thumb {
-  background-color: var(--selection);
+  background-color: var(--prism-selection);
   border-radius: 0.5em;
   box-shadow: inset 2px 2px 2px hsl(0deg 0% 100% / 25%),
     inset -2px -2px 2px rgb(0 0 0 / 25%);
@@ -53,14 +53,14 @@ code[class*='language-']::-moz-selection,
 pre[class*='language-'] ::-moz-selection,
 pre[class*='language-']::-moz-selection {
   text-shadow: none;
-  background-color: var(--selection);
+  background-color: var(--prism-selection);
 }
 code[class*='language-'] ::selection,
 code[class*='language-']::selection,
 pre[class*='language-'] ::selection,
 pre[class*='language-']::selection {
   text-shadow: none;
-  background-color: var(--selection);
+  background-color: var(--prism-selection);
 }
 pre.line-numbers {
   position: relative;
@@ -136,10 +136,10 @@ div.code-toolbar > .toolbar button {
 /* div.code-toolbar > .toolbar a,
 div.code-toolbar > .toolbar button,
 div.code-toolbar > .toolbar span {
-  color: var(--foreground);
-  font-size: 0.8em;
+  color: var(--prism-foreground);
+  font-size: 13px;
   padding: 0.5em;
-  background: var(--comment);
+  background: var(--prism-comment);
   border-radius: 0.5em;
 } */
 div.code-toolbar > .toolbar a:focus,
@@ -151,7 +151,7 @@ div.code-toolbar > .toolbar span:hover {
   color: #ffffff;
   text-decoration: none;
   opacity: 0.5;
-  background-color: var(--purple);
+  background-color: var(--prism-purple);
 }
 @media print {
   code[class*='language-'],
@@ -161,17 +161,16 @@ div.code-toolbar > .toolbar span:hover {
 }
 code[class*='language-'],
 pre[class*='language-'] {
-  color: var(--foreground) !important;
-  background: var(--background);
+  color: var(--prism-foreground) !important;
+  background: var(--prism-background);
   text-shadow: none;
-  font-family: PT Mono, Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono',
-    monospace;
+  font-family: var(--font-mono);
   text-align: left;
   white-space: pre;
   word-spacing: normal;
   word-break: normal;
   word-wrap: normal;
-  line-height: 1.5;
+  line-height: 1.65;
   -moz-tab-size: 4;
   -o-tab-size: 4;
   tab-size: 4;
@@ -181,20 +180,28 @@ pre[class*='language-'] {
   hyphens: none;
 }
 pre[class*='language-'] {
-  background: var(--background);
-  border-radius: 0.5em;
-  padding: 1em;
-  margin: 0.5em 0;
+  background: var(--prism-background) !important;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 1.15rem 1.25rem;
+  margin: 1.25rem 0;
+  font-size: 13px;
+  line-height: 1.65;
   overflow: auto;
   height: auto;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
 }
-:not(pre) > code[class*='language-'],
 pre[class*='language-'] {
-  background: var(--background);
+  background: var(--prism-background);
 }
 :not(pre) > code[class*='language-'] {
-  padding: 4px 7px;
-  border-radius: 0.3em;
+  background: var(--accent-soft, rgba(14, 155, 184, 0.1));
+  color: var(--text-accent, #24c6dc) !important;
+}
+:not(pre) > code[class*='language-'] {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.875em;
   white-space: normal;
 }
 .limit-300 {
@@ -216,16 +223,16 @@ pre[class*='language-'] {
   height: 800px !important;
 }
 .language-css {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .token {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-css .token {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .token.script {
-  color: var(--foreground);
+  color: var(--prism-foreground);
 }
 .token.bold {
   font-weight: 700;
@@ -236,137 +243,137 @@ pre[class*='language-'] {
 .token.atrule,
 .token.attr-name,
 .token.attr-value {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .token.attr-value .token.punctuation.attr-equals,
 .token.attr-value .token.punctuation {
-  color: var(--subs) !important;
+  color: var(--prism-subs) !important;
 }
 .language-css .token.atrule {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .language-html .token.attr-value,
 .language-markup .token.attr-value {
-  color: var(--foreground);
+  color: var(--prism-foreground);
 }
 .token.boolean {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .token.builtin,
 .token.class-name {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .token.comment {
-  color: var(--comment);
+  color: var(--prism-comment);
 }
 .token.constant {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .language-javascript .token.constant {
-  color: var(--foreground);
+  color: var(--prism-foreground);
   font-style: italic;
 }
 .token.entity {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-css .token.entity {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-html .token.entity.named-entity {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .language-html .token.entity:not(.named-entity) {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-markup .token.entity.named-entity {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .language-markup .token.entity:not(.named-entity) {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-css .token.function {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .token.important,
 .token.keyword {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .token.prolog {
-  color: var(--foreground);
+  color: var(--prism-foreground);
 }
 .token.property {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .language-css .token.property {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 code[class*='language-'] > .annotation {
   color: #4ddd6a !important;
 }
 .token.punctuation {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-css .token.punctuation {
-  color: var(--subs);
+  color: var(--prism-subs);
 }
 .language-html .token.punctuation,
 .language-markup .token.punctuation {
-  color: var(--subs);
+  color: var(--prism-subs);
 }
 .token.selector {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-css .token.selector {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .token.regex {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .language-css .token.rule:not(.atrule) {
-  color: var(--foreground);
+  color: var(--prism-foreground);
 }
 .token.string {
-  color: var(--foreground) !important;
+  color: var(--prism-foreground) !important;
   background: none !important;
 }
 .token.tag {
-  color: var(--purple);
+  color: var(--prism-purple);
 }
 .token.tag .token.punctuation {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .token.url {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .language-css .token.url {
-  color: var(--foreground);
+  color: var(--prism-foreground);
   background: none !important;
 }
 .token.variable {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .token.number {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .token.operator {
-  color: var(--pink);
+  color: var(--prism-pink);
   background: transparent;
 }
 .token.char {
-  color: var(--foreground);
+  color: var(--prism-foreground);
 }
 .token.symbol {
-  color: var(--pink);
+  color: var(--prism-pink);
 }
 .token.deleted {
-  color: var(--red);
+  color: var(--prism-red);
 }
 .token.namespace {
-  color: var(--cyan);
+  color: var(--prism-cyan);
   opacity: 1;
 }
 .token.parameter {
-  color: var(--cyan);
+  color: var(--prism-cyan);
 }
 .highlight-line {
   color: inherit;
@@ -385,15 +392,15 @@ code[class*='language-'] > .annotation {
   min-width: 0;
 }
 .highlight-line-isdir {
-  color: var(--foreground);
-  background-color: var(--selection-30);
+  color: var(--prism-foreground);
+  background-color: var(--prism-selection-30);
 }
 .highlight-line-active {
-  background-color: var(--comment-30);
+  background-color: var(--prism-comment-30);
 }
 .highlight-line-add {
-  background-color: var(--green-30);
+  background-color: var(--prism-green-30);
 }
 .highlight-line-remove {
-  background-color: var(--red-30);
+  background-color: var(--prism-red-30);
 }

@@ -6,11 +6,11 @@
 /* ===== 浅色主题 - 浅白色调 ===== */
 :root {
   /* ===== 背景色层级 ===== */
-  --bg-deep: #FFFFFF;           /* 最深背景 - 主背景、body */
-  --bg-base: #F8FAFC;           /* 基础背景 - 卡片、侧边栏 */
+  --bg-deep: #F4F6FA;           /* 应用画布 - 主区域底色 */
+  --bg-base: #FFFFFF;           /* 基础表面 - 卡片、侧边栏、顶栏 */
   --bg-elevated: #FFFFFF;       /* 提升背景 - 悬浮层、下拉菜单 */
-  --bg-surface: #F1F5F9;        /* 表面背景 - 输入框、表格行hover */
-  --bg-hover: #E2E8F0;          /* 悬停背景 */
+  --bg-surface: #F8FAFC;        /* 次表面 - 表头、浅色块 */
+  --bg-hover: #F1F5F9;          /* 悬停背景 */
 
   /* ===== 文字色层级 ===== */
   --text-primary: #1E293B;      /* 主要文字 - 标题、重要内容 */
@@ -56,6 +56,12 @@
   --color-bg-card: var(--bg-base);
   --color-bg-hover: var(--bg-hover);
   --color-bg-surface: var(--bg-surface);
+  --bg-card: var(--bg-base);
+  --bg-body: var(--bg-base);
+  --bg-secondary: var(--bg-surface);
+  --border-color: var(--border-default);
+  --border-hover: var(--border-glow);
+  --text-tertiary: var(--text-muted);
 
   /* ===== 霓虹高亮色（浅色模式降调） ===== */
   --neon-blue: #0EA5E9;         /* 霓虹蓝 - 高亮、链接 */
@@ -66,8 +72,8 @@
 
   /* ===== 边框色 ===== */
   --border-default: #E2E8F0;    /* 默认边框 */
-  --border-light: #F1F5F9;      /* 轻边框 */
-  --border-lighter: #F8FAFC;    /* 更轻边框 */
+  --border-light: #E9EEF5;      /* 轻边框（浅色下卡片可见） */
+  --border-lighter: #F1F5F9;    /* 更轻边框 */
   --border-focus: #3B82F6;      /* 焦点边框 */
   --border-glow: rgba(59, 130, 246, 0.3);
 
@@ -80,7 +86,7 @@
   --shadow-glow-lg: 0 0 30px rgba(59, 130, 246, 0.2);
 
   /* ===== 渐变 ===== */
-  --gradient-primary: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  --gradient-primary: linear-gradient(135deg, #3B82F6 0%, #4F46E5 100%);
   --gradient-secondary: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%);
   --gradient-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
   --gradient-card: linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 100%);
@@ -106,6 +112,9 @@
   --radius-xl: 16px;
   --radius-2xl: 20px;
   --radius-full: 9999px;
+  --radius-card: 14px;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
 
   /* ===== 动画时长 ===== */
   --duration-fast: 150ms;
@@ -151,7 +160,7 @@
 
   /* ===== 表单 ===== */
   --form-label-width: 100px;
-  --form-input-height: 36px;
+  --form-input-height: 40px;
   --form-input-width: 400px;
   --form-item-gap: 20px;
 
@@ -168,8 +177,8 @@
   --bg-deep: #0F172A;           /* 最深背景 - 主背景、body */
   --bg-base: #1B2336;           /* 基础背景 - 卡片、侧边栏 */
   --bg-elevated: #272F42;       /* 提升背景 - 悬浮层、下拉菜单 */
-  --bg-surface: #334155;        /* 表面背景 - 输入框、表格行hover */
-  --bg-hover: #3D4A5C;          /* 悬停背景 */
+  --bg-surface: #222C42;        /* 次表面 - 表头、浅色块 */
+  --bg-hover: #2B3650;          /* 悬停背景 */
 
   /* ===== 文字色层级 ===== */
   --text-primary: #F8FAFC;      /* 主要文字 - 标题、重要内容 */
@@ -215,10 +224,16 @@
   --color-bg-card: var(--bg-base);
   --color-bg-hover: var(--bg-hover);
   --color-bg-surface: var(--bg-surface);
+  --bg-card: var(--bg-base);
+  --bg-body: var(--bg-base);
+  --bg-secondary: var(--bg-surface);
+  --border-color: var(--border-default);
+  --border-hover: var(--border-glow);
+  --text-tertiary: var(--text-muted);
 
   /* ===== 霓虹高亮色 ===== */
-  --neon-blue: #00D4FF;         /* 霓虹蓝 - 高亮、链接 */
-  --neon-green: #00FF88;        /* 霓虹绿 - 成功状态 */
+  --neon-blue: #22D3EE;         /* 霓虹蓝 - 高亮、链接（柔和青） */
+  --neon-green: #34D399;        /* 霓虹绿 - 成功状态 */
   --neon-purple: #BF5AF2;       /* 霓虹紫 - 特殊强调 */
   --neon-orange: #FF9F0A;       /* 霓虹橙 - 警告 */
   --neon-pink: #FF2D92;         /* 霓虹粉 - 热门标签 */
@@ -239,12 +254,105 @@
   --shadow-glow-lg: 0 0 40px rgba(59, 130, 246, 0.4);
 
   /* ===== 渐变 ===== */
-  --gradient-primary: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+  --gradient-primary: linear-gradient(135deg, #2563EB 0%, #0EA5E9 100%);
   --gradient-secondary: linear-gradient(135deg, #1B2336 0%, #272F42 100%);
   --gradient-bg: linear-gradient(180deg, #0F172A 0%, #1B2336 100%);
   --gradient-card: linear-gradient(145deg, #1B2336 0%, #272F42 100%);
   --gradient-header: linear-gradient(135deg, #1E293B 0%, #334155 100%);
-  --gradient-neon: linear-gradient(90deg, #00D4FF 0%, #BF5AF2 50%, #FF2D92 100%);
+  --gradient-neon: linear-gradient(90deg, #22D3EE 0%, #A855F7 50%, #EC4899 100%);
+  --radius-card: 14px;
+}
+
+:root {
+  /* Element Plus 色板与 Aurora Token 同步（color-mix 自动随强调色联动） */
+  --el-color-primary: var(--primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 70%, #FFFFFF);
+  --el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 50%, #FFFFFF);
+  --el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 30%, #FFFFFF);
+  --el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 20%, #FFFFFF);
+  --el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 10%, #FFFFFF);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 80%, #000000);
+  --el-color-success: var(--success);
+  --el-color-success-light-3: color-mix(in srgb, var(--el-color-success) 70%, #FFFFFF);
+  --el-color-success-light-5: color-mix(in srgb, var(--el-color-success) 50%, #FFFFFF);
+  --el-color-success-light-7: color-mix(in srgb, var(--el-color-success) 30%, #FFFFFF);
+  --el-color-success-light-8: color-mix(in srgb, var(--el-color-success) 20%, #FFFFFF);
+  --el-color-success-light-9: color-mix(in srgb, var(--el-color-success) 10%, #FFFFFF);
+  --el-color-success-dark-2: color-mix(in srgb, var(--el-color-success) 80%, #000000);
+  --el-color-warning: var(--warning);
+  --el-color-warning-light-3: color-mix(in srgb, var(--el-color-warning) 70%, #FFFFFF);
+  --el-color-warning-light-5: color-mix(in srgb, var(--el-color-warning) 50%, #FFFFFF);
+  --el-color-warning-light-7: color-mix(in srgb, var(--el-color-warning) 30%, #FFFFFF);
+  --el-color-warning-light-8: color-mix(in srgb, var(--el-color-warning) 20%, #FFFFFF);
+  --el-color-warning-light-9: color-mix(in srgb, var(--el-color-warning) 10%, #FFFFFF);
+  --el-color-warning-dark-2: color-mix(in srgb, var(--el-color-warning) 80%, #000000);
+  --el-color-danger: var(--danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--el-color-danger) 70%, #FFFFFF);
+  --el-color-danger-light-5: color-mix(in srgb, var(--el-color-danger) 50%, #FFFFFF);
+  --el-color-danger-light-7: color-mix(in srgb, var(--el-color-danger) 30%, #FFFFFF);
+  --el-color-danger-light-8: color-mix(in srgb, var(--el-color-danger) 20%, #FFFFFF);
+  --el-color-danger-light-9: color-mix(in srgb, var(--el-color-danger) 10%, #FFFFFF);
+  --el-color-danger-dark-2: color-mix(in srgb, var(--el-color-danger) 80%, #000000);
+  --el-color-error: var(--danger);
+  --el-color-error-light-3: color-mix(in srgb, var(--el-color-error) 70%, #FFFFFF);
+  --el-color-error-light-5: color-mix(in srgb, var(--el-color-error) 50%, #FFFFFF);
+  --el-color-error-light-7: color-mix(in srgb, var(--el-color-error) 30%, #FFFFFF);
+  --el-color-error-light-8: color-mix(in srgb, var(--el-color-error) 20%, #FFFFFF);
+  --el-color-error-light-9: color-mix(in srgb, var(--el-color-error) 10%, #FFFFFF);
+  --el-color-error-dark-2: color-mix(in srgb, var(--el-color-error) 80%, #000000);
+  --el-color-info: var(--info);
+  --el-color-info-light-3: color-mix(in srgb, var(--el-color-info) 70%, #FFFFFF);
+  --el-color-info-light-5: color-mix(in srgb, var(--el-color-info) 50%, #FFFFFF);
+  --el-color-info-light-7: color-mix(in srgb, var(--el-color-info) 30%, #FFFFFF);
+  --el-color-info-light-8: color-mix(in srgb, var(--el-color-info) 20%, #FFFFFF);
+  --el-color-info-light-9: color-mix(in srgb, var(--el-color-info) 10%, #FFFFFF);
+  --el-color-info-dark-2: color-mix(in srgb, var(--el-color-info) 80%, #000000);
+}
+
+[data-theme="dark"] {
+  /* Element Plus 色板与 Aurora Token 同步（color-mix 自动随强调色联动） */
+  --el-color-primary: var(--primary);
+  --el-color-primary-light-3: color-mix(in srgb, var(--el-color-primary) 70%, #0F172A);
+  --el-color-primary-light-5: color-mix(in srgb, var(--el-color-primary) 50%, #0F172A);
+  --el-color-primary-light-7: color-mix(in srgb, var(--el-color-primary) 30%, #0F172A);
+  --el-color-primary-light-8: color-mix(in srgb, var(--el-color-primary) 20%, #0F172A);
+  --el-color-primary-light-9: color-mix(in srgb, var(--el-color-primary) 10%, #0F172A);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--el-color-primary) 80%, #FFFFFF);
+  --el-color-success: var(--success);
+  --el-color-success-light-3: color-mix(in srgb, var(--el-color-success) 70%, #0F172A);
+  --el-color-success-light-5: color-mix(in srgb, var(--el-color-success) 50%, #0F172A);
+  --el-color-success-light-7: color-mix(in srgb, var(--el-color-success) 30%, #0F172A);
+  --el-color-success-light-8: color-mix(in srgb, var(--el-color-success) 20%, #0F172A);
+  --el-color-success-light-9: color-mix(in srgb, var(--el-color-success) 10%, #0F172A);
+  --el-color-success-dark-2: color-mix(in srgb, var(--el-color-success) 80%, #FFFFFF);
+  --el-color-warning: var(--warning);
+  --el-color-warning-light-3: color-mix(in srgb, var(--el-color-warning) 70%, #0F172A);
+  --el-color-warning-light-5: color-mix(in srgb, var(--el-color-warning) 50%, #0F172A);
+  --el-color-warning-light-7: color-mix(in srgb, var(--el-color-warning) 30%, #0F172A);
+  --el-color-warning-light-8: color-mix(in srgb, var(--el-color-warning) 20%, #0F172A);
+  --el-color-warning-light-9: color-mix(in srgb, var(--el-color-warning) 10%, #0F172A);
+  --el-color-warning-dark-2: color-mix(in srgb, var(--el-color-warning) 80%, #FFFFFF);
+  --el-color-danger: var(--danger);
+  --el-color-danger-light-3: color-mix(in srgb, var(--el-color-danger) 70%, #0F172A);
+  --el-color-danger-light-5: color-mix(in srgb, var(--el-color-danger) 50%, #0F172A);
+  --el-color-danger-light-7: color-mix(in srgb, var(--el-color-danger) 30%, #0F172A);
+  --el-color-danger-light-8: color-mix(in srgb, var(--el-color-danger) 20%, #0F172A);
+  --el-color-danger-light-9: color-mix(in srgb, var(--el-color-danger) 10%, #0F172A);
+  --el-color-danger-dark-2: color-mix(in srgb, var(--el-color-danger) 80%, #FFFFFF);
+  --el-color-error: var(--danger);
+  --el-color-error-light-3: color-mix(in srgb, var(--el-color-error) 70%, #0F172A);
+  --el-color-error-light-5: color-mix(in srgb, var(--el-color-error) 50%, #0F172A);
+  --el-color-error-light-7: color-mix(in srgb, var(--el-color-error) 30%, #0F172A);
+  --el-color-error-light-8: color-mix(in srgb, var(--el-color-error) 20%, #0F172A);
+  --el-color-error-light-9: color-mix(in srgb, var(--el-color-error) 10%, #0F172A);
+  --el-color-error-dark-2: color-mix(in srgb, var(--el-color-error) 80%, #FFFFFF);
+  --el-color-info: var(--info);
+  --el-color-info-light-3: color-mix(in srgb, var(--el-color-info) 70%, #0F172A);
+  --el-color-info-light-5: color-mix(in srgb, var(--el-color-info) 50%, #0F172A);
+  --el-color-info-light-7: color-mix(in srgb, var(--el-color-info) 30%, #0F172A);
+  --el-color-info-light-8: color-mix(in srgb, var(--el-color-info) 20%, #0F172A);
+  --el-color-info-light-9: color-mix(in srgb, var(--el-color-info) 10%, #0F172A);
+  --el-color-info-dark-2: color-mix(in srgb, var(--el-color-info) 80%, #FFFFFF);
 }
 
 /* ===== 全局样式重置 ===== */

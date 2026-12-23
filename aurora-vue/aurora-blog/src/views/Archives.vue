@@ -4,7 +4,7 @@
       <Breadcrumb :current="t('menu.archives')" />
       <h1 class="post-title text-white uppercase">{{ t('menu.archives') }}</h1>
     </div>
-    <div class="bg-ob-deep-800 px-14 py-16 rounded-2xl shadow-xl block min-h-screen">
+    <div class="inner-page-base bg-ob-deep-800 block p-5 md:p-8 lg:px-12 lg:py-12 min-h-[60vh]">
       <ul class="timeline timeline-centered">
         <template
           v-for="archive in archives"
@@ -178,11 +178,11 @@ export default defineComponent({
 
 .timeline-info {
   color: var(--text-accent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 3px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   margin: 0 0 0.5em 0;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
   transition: color 0.2s ease;
 }
@@ -230,7 +230,7 @@ export default defineComponent({
 }
 
 .timeline-content {
-  padding-bottom: 40px;
+  padding-bottom: 32px;
   p {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -238,23 +238,37 @@ export default defineComponent({
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     word-wrap: break-word;
-    word-break: break-all;
+    overflow-wrap: break-word; word-break: normal;
   }
 }
 
 .timeline-title {
-  @apply pb-2 mb-4 text-ob-bright relative text-2xl;
+  @apply text-ob-bright relative;
+  font-family: var(--font-heading);
   font-weight: 600;
   transition: color 0.2s ease;
+}
+
+.period .timeline-title {
+  @apply pb-2.5 mb-4 text-xl;
   &:after {
-    @apply absolute bottom-0 h-1 w-24 rounded-full;
+    @apply absolute bottom-0 rounded-full;
     content: '';
-    background: var(--main-gradient);
     left: 0;
-    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    height: 3px;
+    width: 2.5rem;
+    background: var(--main-gradient);
   }
-  &:hover::after {
-    width: 3rem;
+}
+
+.article-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-accent);
   }
 }
 

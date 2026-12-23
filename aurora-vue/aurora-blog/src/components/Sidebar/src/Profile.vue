@@ -1,13 +1,13 @@
 <template>
-  <div class="h-98 w-full rounded-2xl relative shadow-xl mb-8" :style="gradientBackground">
+  <div class="profile-card h-98 w-full rounded-2xl relative mb-6" :style="gradientBackground">
     <div
-      class="ob-gradient-cut-plate absolute bg-ob-deep-900 rounded-xl opacity-90 flex justify-center items-center pt-4 px-6 shadow-lg hover:shadow-2xl duration-300"
+      class="profile-inner ob-gradient-cut-plate absolute bg-ob-deep-900 rounded-xl opacity-95 flex justify-center items-center pt-4 px-6 duration-300"
       data-dia="author">
       <div class="profile absolute w-full flex flex-col justify-center items-center">
         <div class="flex flex-col justify-center items-center">
           <img v-if="websiteConfig.authorAvatar" :class="avatarClass" :src="websiteConfig.authorAvatar" />
           <img v-else :class="avatarClass" :src="default" />
-          <h2 class="text-center pt-4 text-4xl font-semibold text-ob-bright">
+          <h2 class="text-center pt-4 text-2xl font-semibold text-ob-bright">
             <template v-if="websiteConfig.author">
               {{ websiteConfig.author }}
             </template>
@@ -16,32 +16,32 @@
           <span class="h-1 w-14 rounded-full mt-2" :style="gradientBackground" />
           <p
             v-if="websiteConfig.authorIntro"
-            class="pt-6 px-10 w-full text-s text-center"
+            class="pt-4 px-6 w-full text-sm text-ob-dim text-center" style="line-height: 1.7; overflow-wrap: break-word; word-break: normal;"
             v-html="websiteConfig.authorIntro" />
-          <p v-else class="pt-6 px-10 w-full text-sm text-center flex flex-col gap-2">
+          <p v-else class="pt-4 px-6 w-full text-sm text-center flex flex-col gap-2 items-center">
             <ob-skeleton :count="2" height="20px" width="10rem" />
           </p>
         </div>
         <div class="h-full w-full flex flex-col flex-1 justify-end items-end">
           <Social />
-          <ul class="grid grid-cols-4 pt-4 w-full px-2 text-lg">
+          <ul class="grid grid-cols-4 pt-4 w-full px-2 text-sm" style="border-top: 1px solid var(--card-border);">
             <li class="col-span-1 text-center">
-              <span class="text-ob-bright">
+              <span class="text-ob-bright text-base font-semibold">
                 {{ articleCount }}
               </span>
-              <p class="text-base">{{ t('settings.articles') }}</p>
+              <p class="text-xs text-ob-dim mt-0.5">{{ t('settings.articles') }}</p>
             </li>
             <li class="col-span-1 text-center">
-              <span class="text-ob-bright">{{ talkCount }}</span>
-              <p class="text-base">{{ t('settings.talks') }}</p>
+              <span class="text-ob-bright text-base font-semibold">{{ talkCount }}</span>
+              <p class="text-xs text-ob-dim mt-0.5">{{ t('settings.talks') }}</p>
             </li>
             <li class="col-span-1 text-center">
-              <span class="text-ob-bright">{{ categoryCount }}</span>
-              <p class="text-base">{{ t('settings.categories') }}</p>
+              <span class="text-ob-bright text-base font-semibold">{{ categoryCount }}</span>
+              <p class="text-xs text-ob-dim mt-0.5">{{ t('settings.categories') }}</p>
             </li>
             <li class="col-span-1 text-center">
-              <span class="text-ob-bright">{{ tagCount }}</span>
-              <p class="text-base">{{ t('settings.tags') }}</p>
+              <span class="text-ob-bright text-base font-semibold">{{ tagCount }}</span>
+              <p class="text-xs text-ob-dim mt-0.5">{{ t('settings.tags') }}</p>
             </li>
           </ul>
         </div>
@@ -88,6 +88,14 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.profile-card {
+  box-shadow: var(--card-shadow);
+  border-radius: var(--radius-card);
+}
+.profile-inner {
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
+}
 .profile {
   top: -7%;
   height: 100%;

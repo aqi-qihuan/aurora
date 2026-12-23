@@ -448,63 +448,19 @@ onMounted(() => {
 }
 
 /* ========== 统计卡片 ========== */
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.stat-card {
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border-color, #ebeef5);
-  border-radius: 12px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  transition: all 0.25s ease;
-}
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-}
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  flex-shrink: 0;
-}
-.stat-icon.primary {
-  background: linear-gradient(135deg, #e8f0fe, #d2e3fc);
-  color: #1a73e8;
-}
-.stat-icon.success {
-  background: linear-gradient(135deg, #e6f4ea, #ceead6);
-  color: #1e8e3e;
-}
-.stat-icon.danger {
-  background: linear-gradient(135deg, #fce8e6, #fad2cf);
-  color: #d93025;
-}
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-card, 14px); padding: 20px; display: flex; align-items: center; gap: 16px; transition: all 0.25s ease; box-shadow: var(--shadow-sm); }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-glow); }
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.stat-icon.primary { background: var(--primary-light); color: var(--primary); }
+.stat-icon.success { background: var(--success-light); color: var(--success); }
+.stat-icon.danger { background: var(--danger-light); color: var(--danger); }
 .stat-info {
   display: flex;
   flex-direction: column;
 }
-.stat-value {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--text-primary, #1f2937);
-  line-height: 1.2;
-}
-.stat-label {
-  font-size: 13px;
-  color: var(--text-secondary, #6b7280);
-  margin-top: 2px;
-}
+.stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1.2; }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
 /* ========== 搜索筛选栏 ========== */
 .filter-bar {
@@ -555,7 +511,7 @@ onMounted(() => {
   box-sizing: border-box;
 }
 .search-input:focus {
-  border-color: var(--color-primary, #1a73e8);
+  border-color: var(--color-primary, var(--primary));
   box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
   background: var(--bg-card, #fff);
 }
@@ -586,12 +542,12 @@ onMounted(() => {
   transition: all 0.2s;
 }
 .filter-btn:hover {
-  border-color: var(--color-primary, #1a73e8);
-  color: var(--color-primary, #1a73e8);
+  border-color: var(--color-primary, var(--primary));
+  color: var(--color-primary, var(--primary));
 }
 .filter-btn.primary {
-  background: var(--color-primary, #1a73e8);
-  border-color: var(--color-primary, #1a73e8);
+  background: var(--color-primary, var(--primary));
+  border-color: var(--color-primary, var(--primary));
   color: #fff;
 }
 .filter-btn.primary:hover {
@@ -623,7 +579,7 @@ onMounted(() => {
 .batch-check input[type="checkbox"] {
   width: 15px;
   height: 15px;
-  accent-color: var(--color-primary, #1a73e8);
+  accent-color: var(--color-primary, var(--primary));
   cursor: pointer;
 }
 .action-btn {
@@ -729,7 +685,7 @@ onMounted(() => {
   background: rgba(239, 68, 68, 0.05);
 }
 .col-check { width: 44px; text-align: center; }
-.col-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--color-primary, #1a73e8); cursor: pointer; }
+.col-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--color-primary, var(--primary)); cursor: pointer; }
 .col-index { width: 50px; text-align: center; color: var(--text-tertiary, #9ca3af); font-size: 12px; }
 .col-status { width: 90px; }
 .col-time { width: 170px; }
@@ -853,21 +809,10 @@ onMounted(() => {
 }
 
 /* ========== 详情对话框 ========== */
-.detail-dialog :deep(.el-dialog) {
-  border-radius: 16px;
-  overflow: hidden;
-}
-.detail-dialog :deep(.el-dialog__header) {
-  padding: 0;
-  margin: 0;
-}
-.detail-dialog :deep(.el-dialog__body) {
-  padding: 0 24px 24px;
-}
-.detail-dialog :deep(.el-dialog__footer) {
-  padding: 16px 24px;
-  border-top: 1px solid var(--border-color, #f0f0f0);
-}
+.detail-dialog :deep(.el-dialog) { border-radius: 16px; overflow: hidden; }
+.detail-dialog :deep(.el-dialog__header) { padding: 16px 20px; margin: 0; background: transparent; }
+.detail-dialog :deep(.el-dialog__body) { padding: 20px 24px; }
+.detail-dialog :deep(.el-dialog__footer) { padding: 14px 20px; border-top: 1px solid var(--border-light); }
 .dialog-header {
   display: flex;
   align-items: center;
@@ -890,7 +835,7 @@ onMounted(() => {
   justify-content: center;
   font-size: 20px;
 }
-.dialog-icon.success { background: #ecfdf5; color: #059669; }
+.dialog-icon.success { background: var(--success-light); color: var(--success); }
 .dialog-icon.fail { background: #fef2f2; color: #dc2626; }
 .dialog-title {
   margin: 0;

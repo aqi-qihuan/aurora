@@ -18,7 +18,7 @@
       @onUploadImg="uploadImg"
       style="height: calc(100vh - 260px)"
     />
-    <el-dialog v-model="addOrEdit" width="40%" top="3vh" custom-class="elegant-dialog">
+    <el-dialog v-model="addOrEdit" width="40%" top="3vh" class="elegant-dialog article-form-dialog">
       <div class="dialog-title-container">发布文章</div>
       <el-form label-width="80px" :model="article">
         <el-form-item label="文章分类">
@@ -113,7 +113,7 @@
         <el-form-item label="置顶">
           <el-switch
             v-model="article.isTop"
-            active-color="#13ce66"
+           
             inactive-color="#F4F4F5"
             :active-value="1"
             :inactive-value="0" />
@@ -121,7 +121,7 @@
         <el-form-item label="推荐">
           <el-switch
             v-model="article.isFeatured"
-            active-color="#13ce66"
+           
             inactive-color="#F4F4F5"
             :active-value="1"
             :inactive-value="0" />
@@ -531,11 +531,7 @@ onUnmounted(() => {
   height: 260px;
   overflow-y: auto;
 }
-.dialog-title-container {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 20px;
-}
+.dialog-title-container { font-size: 17px; font-weight: 600; margin-bottom: 18px; }
 
 /* 深色模式 - 极客风 */
 [data-theme="dark"] .save-btn {
@@ -552,7 +548,7 @@ onUnmounted(() => {
   color: var(--neon-green, #00FF88);
 }
 [data-theme="dark"] .popover-title {
-  color: var(--neon-blue, #00D4FF);
+  color: var(--neon-blue, var(--neon-blue));
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
 }
 

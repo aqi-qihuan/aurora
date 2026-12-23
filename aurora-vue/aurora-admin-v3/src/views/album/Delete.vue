@@ -287,53 +287,18 @@ const previewPhoto = (item) => {
 }
 
 /* ========== 统计卡片 ========== */
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.stat-card {
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border-color, #ebeef5);
-  border-radius: 12px;
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  transition: all 0.25s ease;
-}
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
-}
-.stat-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-.stat-icon.warning { background: linear-gradient(135deg, #fef3e0, #fde8c8); color: #e65100; }
-.stat-icon.info { background: linear-gradient(135deg, #e8f0fe, #d2e3fc); color: #1a73e8; }
+.stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat-card { background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-card, 14px); padding: 20px; display: flex; align-items: center; gap: 14px; transition: all 0.25s ease; box-shadow: var(--shadow-sm); }
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-glow); }
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.stat-icon.warning { background: var(--warning-light); color: var(--warning); }
+.stat-icon.info { background: var(--info-light); color: var(--info); }
 .stat-info { display: flex; flex-direction: column; }
-.stat-value { font-size: 24px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1.2; }
-.stat-label { font-size: 13px; color: var(--text-secondary, #6b7280); margin-top: 2px; }
+.stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary, #1f2937); line-height: 1.2; }
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
 /* ========== 工具栏 ========== */
-.toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--bg-card, #fff);
-  border: 1px solid var(--border-color, #ebeef5);
-  border-radius: 12px;
-  padding: 14px 20px;
-  margin-bottom: 20px;
-}
+.toolbar { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card, #fff); border: 1px solid var(--border-color, #ebeef5); border-radius: 12px; padding: 14px 20px; margin-bottom: 16px; }
 .toolbar-left { display: flex; align-items: center; gap: 10px; }
 .toolbar-right { display: flex; align-items: center; }
 .toolbar-divider { width: 1px; height: 20px; background: var(--border-color, #e5e7eb); }
@@ -375,7 +340,7 @@ const previewPhoto = (item) => {
   transition: all 0.2s;
 }
 .select-all.active { background: #eff6ff; color: #2563eb; }
-.select-all input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1a73e8; cursor: pointer; }
+.select-all input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
 .select-badge {
   background: #2563eb;
   color: #fff;
@@ -411,7 +376,7 @@ const previewPhoto = (item) => {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 .photo-card.selected {
-  border-color: #1a73e8;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
 }
 
@@ -425,7 +390,7 @@ const previewPhoto = (item) => {
 .card-checkbox input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: #1a73e8;
+  accent-color: var(--primary);
   cursor: pointer;
   opacity: 0;
   transition: opacity 0.2s;
@@ -542,12 +507,8 @@ const previewPhoto = (item) => {
 }
 
 /* ========== 删除确认对话框 ========== */
-.delete-dialog :deep(.el-dialog) {
-  border-radius: 16px;
-}
-.delete-dialog :deep(.el-dialog__body) {
-  padding: 32px 24px;
-}
+.delete-dialog :deep(.el-dialog) { border-radius: 16px; }
+.delete-dialog :deep(.el-dialog__body) { padding: 20px 24px; }
 .delete-confirm { text-align: center; }
 .delete-icon-wrap {
   width: 56px;
@@ -572,7 +533,7 @@ const previewPhoto = (item) => {
 }
 [data-theme="dark"] .stat-value {
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
-  color: var(--neon-blue, #00D4FF);
+  color: var(--neon-blue, var(--neon-blue));
 }
 [data-theme="dark"] .toolbar { background: var(--bg-card, #1e293b); border-color: var(--border-color, #334155); }
 [data-theme="dark"] .photo-card {
@@ -581,21 +542,21 @@ const previewPhoto = (item) => {
   transition: all 0.25s ease;
 }
 [data-theme="dark"] .photo-card:hover {
-  border-color: rgba(0, 212, 255, 0.3);
-  box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+  border-color: rgba(14, 165, 233, 0.3);
+  box-shadow: 0 0 15px rgba(14, 165, 233, 0.1);
 }
 [data-theme="dark"] .photo-card.selected {
-  border-color: var(--neon-blue, #00D4FF);
-  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.2), 0 0 15px rgba(0, 212, 255, 0.2);
+  border-color: var(--neon-blue, var(--neon-blue));
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2), 0 0 15px rgba(14, 165, 233, 0.2);
 }
 [data-theme="dark"] .select-all.active {
-  background: rgba(0, 212, 255, 0.1);
-  color: var(--neon-blue, #00D4FF);
-  box-shadow: 0 0 8px rgba(0, 212, 255, 0.2);
+  background: rgba(14, 165, 233, 0.1);
+  color: var(--neon-blue, var(--neon-blue));
+  box-shadow: 0 0 8px rgba(14, 165, 233, 0.2);
 }
 [data-theme="dark"] .select-badge {
-  background: var(--neon-blue, #00D4FF);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+  background: var(--neon-blue, var(--neon-blue));
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
 }
 
 /* ========== 响应式 ========== */

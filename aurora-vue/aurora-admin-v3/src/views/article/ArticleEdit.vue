@@ -410,12 +410,7 @@ onBeforeUnmount(() => {
   gap: 12px;
 }
 
-.page-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
-}
+.page-title { font-size: 18px; font-weight: 600; color: var(--text-primary); margin: 0; }
 
 .edit-status {
   display: flex;
@@ -862,17 +857,7 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
-.btn-cancel {
-  padding: 9px 22px;
-  border-radius: var(--radius-lg);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-out);
-}
+.btn-cancel { padding: 0 20px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); border: 1px solid var(--border-default); cursor: pointer; transition: all var(--duration-fast) var(--ease-out); height: 38px; }
 
 .btn-cancel:hover {
   color: var(--text-primary);

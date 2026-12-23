@@ -166,7 +166,7 @@ export default defineComponent({
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   resize: none;
   outline: none;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 
@@ -177,7 +177,7 @@ export default defineComponent({
 
   &:focus {
     border-color: var(--text-accent);
-    box-shadow: 0 0 0 2px rgba(var(--text-accent-rgb, 100, 149, 237), 0.12);
+    box-shadow: 0 0 0 2px rgba(var(--text-accent-rgb, 14, 155, 184), 0.12);
   }
 }
 
@@ -230,7 +230,7 @@ export default defineComponent({
   background: var(--main-gradient);
   color: #fff;
   font-weight: 500;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   border: none;
   outline: none;
   cursor: pointer;

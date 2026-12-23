@@ -11,7 +11,7 @@
           v-else
           class="post-title text-white uppercase"
           width="100%"
-          height="clamp(1.2rem, calc(1rem + 3.5vw), 4rem)" />
+          height="clamp(2.25rem, calc(1.5rem + 1.8vw), 3rem)" />
       </div>
 
       <!-- Main Grid -->
@@ -45,7 +45,7 @@
             <Sticky :stickyTop="32" endingElId="footer" dynamicElClass="#sticky-sidebar">
               <div id="sticky-sidebar">
                 <transition name="fade-slide-y" mode="out-in">
-                  <div class="sidebar-box mb-4">
+                  <div class="sidebar-box">
                     <SubTitle :title="'titles.toc'" icon="toc" />
                     <div id="toc2"></div>
                   </div>
@@ -237,9 +237,10 @@ export default defineComponent({
 // Skeleton loading
 .about-skeleton {
   background: var(--background-secondary, var(--ob-deep-800));
-  padding: 3.5rem;
-  border-radius: 1rem;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+  padding: 2rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
   min-height: 60vh;
 }
 
@@ -287,100 +288,3 @@ export default defineComponent({
 }
 </style>
 
-<style lang="scss">
-.post-title {
-  @apply my-2;
-  font-size: clamp(1.2rem, calc(1rem + 3.5vw), 4rem);
-  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.5);
-}
-.post-stats {
-  @apply w-full flex flex-row text-sm lg:text-base mb-6;
-  span {
-    @apply text-white stroke-current flex flex-row items-center pr-4;
-  }
-}
-.post-html {
-  word-wrap: break-word;
-  word-break: break-all;
-}
-#toc2 {
-  max-height: 470px;
-  overflow: hidden scroll;
-}
-#toc2 > ol {
-  list-style: none;
-  counter-reset: li;
-  padding-left: 1.5rem;
-
-  > li {
-    @apply font-medium pb-1;
-    &.is-active-li > .node-name--H1 {
-      @apply text-ob;
-    }
-    &.is-active-li > .node-name--H2 {
-      @apply text-ob;
-    }
-    &.is-active-li > .node-name--H3 {
-      @apply text-ob;
-    }
-  }
-
-  ol li {
-    @apply font-medium mt-1.5 mb-1.5;
-    padding-left: 1.5rem;
-    &.is-active-li > .node-name--H2 {
-      @apply text-ob;
-    }
-    &.is-active-li > .node-name--H3 {
-      @apply text-ob;
-    }
-    ol li {
-      @apply font-medium mt-1.5 mb-1.5;
-      padding-left: 1.5rem;
-      &.is-active-li .node-name--H3 {
-        @apply text-ob;
-      }
-    }
-  }
-
-  ol,
-  ol ol {
-    position: relative;
-  }
-
-  > li::before,
-  ol > li::before,
-  ol ol > li::before,
-  ol ol ol > li::before,
-  ol ol ol ol > li::before {
-    content: '\2022';
-    color: var(--text-accent);
-    display: inline-block;
-    width: 1em;
-    margin-left: -1.15em;
-    padding: 0;
-    font-weight: medium;
-    text-shadow: 0 0 0.5em var(--accent-2);
-  }
-
-  > li::before {
-    @apply text-xl;
-  }
-
-  > li > ol::before,
-  > li > ol > li > ol::before {
-    content: '';
-    border-left: 1px solid var(--text-accent);
-    position: absolute;
-    opacity: 0.35;
-    left: -1em;
-    top: 0;
-    bottom: 0;
-  }
-
-  > li > ol::before {
-    left: -1.25em;
-    border-left: 2px solid var(--text-accent);
-  }
-}
-</style>

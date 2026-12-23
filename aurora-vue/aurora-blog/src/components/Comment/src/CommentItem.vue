@@ -146,9 +146,9 @@ export default defineComponent({
   line-height: 1.7;
   white-space: pre-line;
   word-wrap: break-word;
-  word-break: break-all;
+  overflow-wrap: break-word; word-break: normal;
   color: var(--text-normal);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .comment-meta {
@@ -182,7 +182,7 @@ export default defineComponent({
 
   &:hover {
     opacity: 0.8;
-    background: rgba(var(--text-accent-rgb, 100, 149, 237), 0.08);
+    background: rgba(var(--text-accent-rgb, 14, 155, 184), 0.08);
   }
 
   &:active {

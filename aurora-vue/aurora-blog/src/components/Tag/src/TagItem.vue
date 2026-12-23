@@ -34,7 +34,7 @@ export default defineComponent({
         return { fontSize: '1.125rem', lineHeight: '1.75rem' }
       }
       if (tagSize.value === 'xl') {
-        return { fontSize: '1.25rem', lineHeight: '1.75rem' }
+        return { fontSize: '1rem', lineHeight: '1.5rem' }
       }
       if (tagSize.value === '2xl') {
         return { fontSize: '1.5rem', lineHeight: '2rem' }
@@ -50,24 +50,23 @@ export default defineComponent({
 <style lang="scss" scoped>
 .tag-chip {
   display: inline-flex;
-  align-items: center;
-  margin-right: 0.5rem;
-  margin-bottom: 0.5rem;
+  align-items: stretch;
+  margin: 0;
   cursor: pointer;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control, 10px);
+  background: var(--background-primary);
+  border: 1px solid var(--card-border);
   overflow: hidden;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s ease,
-              opacity 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    transform: translateY(-1px);
+    border-color: rgba(var(--text-accent-rgb), 0.4);
+    box-shadow: var(--card-shadow);
   }
 
   &:active {
-    transform: translateY(0) scale(0.97);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    transform: translateY(0);
   }
 }
 
@@ -75,9 +74,8 @@ export default defineComponent({
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.25rem 0.75rem;
-  background: var(--background-secondary);
-  border-radius: 0.5rem 0 0 0.5rem;
+  padding: 0.3rem 0.7rem;
+  background: transparent;
   color: var(--text-normal);
   text-decoration: none;
   transition: color 0.2s ease, background 0.2s ease;
@@ -85,33 +83,38 @@ export default defineComponent({
 
 .tag-chip:hover .tag-name {
   color: var(--text-accent);
-  background: var(--background-secondary);
+  background: transparent;
 }
 
 .tag-hash {
-  opacity: 0.4;
+  opacity: 0.55;
   margin-right: 0.15em;
   font-style: normal;
+  color: var(--text-accent);
   transition: opacity 0.2s ease;
 }
 
 .tag-chip:hover .tag-hash {
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .tag-count {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.25rem 0.5rem;
-  background: var(--background-secondary);
-  border-radius: 0 0.5rem 0.5rem 0;
-  color: var(--text-dim);
+  min-width: 26px;
+  padding: 0 0.5rem;
+  background: var(--accent-soft);
+  color: var(--text-accent);
+  font-size: 0.75rem !important;
+  line-height: 1 !important;
   font-variant-numeric: tabular-nums;
+  border-left: 1px solid var(--card-border);
   transition: color 0.2s ease, background 0.2s ease;
 }
 
 .tag-chip:hover .tag-count {
-  color: var(--text-secondary);
+  color: var(--text-accent);
+  background: rgba(var(--text-accent-rgb), 0.14);
 }
 </style>

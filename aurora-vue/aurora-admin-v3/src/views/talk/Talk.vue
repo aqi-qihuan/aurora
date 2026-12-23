@@ -270,7 +270,7 @@ const saveOrUpdateTalk = () => {
 <style scoped>
 /* ==================== 页面容器 ==================== */
 .talk-publish-page {
-  padding: 4px;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -293,7 +293,7 @@ const saveOrUpdateTalk = () => {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,15 +317,9 @@ const saveOrUpdateTalk = () => {
 }
 
 /* ==================== 主内容卡片 ==================== */
-.main-card {
-  border-radius: 16px;
-  border: 1px solid var(--border-light, rgba(0, 0, 0, 0.06));
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.04));
-}
+.main-card { border-radius: var(--radius-card, 14px); border: 1px solid var(--border-light, rgba(0, 0, 0, 0.06)); box-shadow: var(--shadow-sm); }
 
-.main-card :deep(.el-card__body) {
-  padding: 24px;
-}
+.main-card :deep(.el-card__body) { padding: 20px; }
 
 /* ==================== 编辑器 ==================== */
 .editor-section {
@@ -340,8 +334,8 @@ const saveOrUpdateTalk = () => {
 }
 
 .editor-wrapper:focus-within {
-  border-color: #667eea;
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
 }
 
 .editor-footer {
@@ -357,7 +351,7 @@ const saveOrUpdateTalk = () => {
 }
 
 .char-count.has-content {
-  color: #667eea;
+  color: var(--primary);
 }
 
 /* ==================== 操作栏 ==================== */
@@ -399,9 +393,9 @@ const saveOrUpdateTalk = () => {
 }
 
 .op-btn:hover {
-  border-color: #667eea;
-  color: #667eea;
-  background: rgba(102, 126, 234, 0.04);
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(59, 130, 246, 0.04);
 }
 
 .op-btn .arrow-icon {
@@ -457,18 +451,18 @@ const saveOrUpdateTalk = () => {
   padding: 10px 24px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 3px 12px rgba(102, 126, 234, 0.25);
+  box-shadow: 0 3px 12px rgba(59, 130, 246, 0.25);
 }
 
 .publish-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
 }
 
 .publish-btn:active:not(:disabled) {
@@ -505,7 +499,7 @@ const saveOrUpdateTalk = () => {
 }
 
 .section-title .el-icon {
-  color: #667eea;
+  color: var(--primary);
 }
 
 .clear-all-btn {
@@ -536,8 +530,8 @@ const saveOrUpdateTalk = () => {
 }
 
 .talk-image-upload :deep(.el-upload--picture-card):hover {
-  border-color: #667eea;
-  background: rgba(102, 126, 234, 0.04);
+  border-color: var(--primary);
+  background: rgba(59, 130, 246, 0.04);
 }
 
 .talk-image-upload :deep(.el-upload-list--picture-card .el-upload-list__item) {
@@ -618,7 +612,7 @@ const saveOrUpdateTalk = () => {
 }
 
 .tips-header .el-icon {
-  color: #667eea;
+  color: var(--primary);
   font-size: 17px;
 }
 
@@ -649,8 +643,8 @@ const saveOrUpdateTalk = () => {
 
 [data-theme="dark"] .tips-card {
   background: var(--bg-elevated, rgba(30, 30, 46, 0.6));
-  border-color: rgba(0, 212, 255, 0.15);
-  box-shadow: inset 0 0 20px rgba(0, 212, 255, 0.03);
+  border-color: rgba(14, 165, 233, 0.15);
+  box-shadow: inset 0 0 20px rgba(14, 165, 233, 0.03);
 }
 
 [data-theme="dark"] .op-btn {
@@ -661,10 +655,10 @@ const saveOrUpdateTalk = () => {
 }
 
 [data-theme="dark"] .op-btn:hover {
-  border-color: var(--neon-blue, #00D4FF);
-  color: var(--neon-blue, #00D4FF);
-  background: rgba(0, 212, 255, 0.08);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+  border-color: var(--neon-blue, var(--neon-blue));
+  color: var(--neon-blue, var(--neon-blue));
+  background: rgba(14, 165, 233, 0.08);
+  box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
 }
 
 [data-theme="dark"] .op-toggle {
@@ -692,8 +686,8 @@ const saveOrUpdateTalk = () => {
 }
 
 [data-theme="dark"] .editor-wrapper {
-  border-color: rgba(0, 212, 255, 0.2);
-  box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.05);
+  border-color: rgba(14, 165, 233, 0.2);
+  box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.05);
 }
 
 /* ==================== 响应式 ==================== */

@@ -14,9 +14,8 @@ export default defineComponent({
 <style lang="scss" scoped>
 .tag-list {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 0.25rem 0;
-  padding-top: 0.75rem;
+  gap: 8px;
 }
 </style>

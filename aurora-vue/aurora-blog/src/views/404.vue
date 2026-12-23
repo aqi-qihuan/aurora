@@ -77,7 +77,6 @@
 </template>
 
 <style lang="css" scoped>
-@import url('https://fonts.googleapis.com/css?family=Fira+Sans');
 .left-section .inner-content {
   position: absolute;
   top: 50%;
@@ -87,7 +86,7 @@
 #not-found-page {
   margin: 0;
   padding: 0;
-  color: var(--text-noraml);
+  color: var(--text-normal);
 }
 
 .background {
@@ -97,7 +96,9 @@
   width: 100%;
   height: 100%;
   background: linear-gradient(var(--background-primary), var(--background-secondary));
-  border-radius: 18px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
 }
 .background .ground {
   @apply shadow-xl;
@@ -105,9 +106,9 @@
   bottom: 0;
   width: 100%;
   height: 25vh;
-  background: #0c0e10;
-  border-bottom-left-radius: 18px;
-  border-bottom-right-radius: 18px;
+  background: var(--background-primary-alt);
+  border-bottom-left-radius: var(--radius-card);
+  border-bottom-right-radius: var(--radius-card);
 }
 @media (max-width: 770px) {
   .background .ground {
@@ -118,13 +119,15 @@
 .container {
   position: relative;
   margin: 0 auto;
-  width: 85%;
-  height: 100vh;
-  padding-bottom: 25vh;
+  width: 88%;
+  max-width: 1120px;
+  height: 78vh;
+  min-height: 520px;
+  padding-bottom: 18vh;
   display: flex;
   flex-direction: row;
   justify-content: space-around;
-  border-radius: 18px;
+  border-radius: var(--radius-card);
 }
 @media (max-width: 770px) {
   .container {
@@ -162,7 +165,14 @@
   line-height: 1.3em;
   margin: 2rem 0 0.5rem 0;
   padding: 0;
-  text-shadow: 0 0 1rem #fefefe;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--text-bright);
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
 }
 @media (max-width: 770px) {
   .heading {
@@ -176,7 +186,8 @@
   text-align: center;
   max-width: 480px;
   font-size: 1.5em;
-  line-height: 1.15em;
+  line-height: 1.6;
+  color: var(--text-dim);
   padding: 0 1rem;
   margin: 0 auto;
 }
@@ -214,39 +225,53 @@
   }
 }
 .svgimg .bench-legs {
-  fill: #0c0e10;
+  fill: #1e293b;
 }
 .svgimg .top-bench,
 .svgimg .bottom-bench {
-  stroke: #0c0e10;
+  stroke: #1e293b;
   stroke-width: 1px;
-  fill: #5b3e2b;
+  fill: #3b4a63;
 }
 .svgimg .bottom-bench path:nth-child(1) {
-  fill: #432d20;
+  fill: #2e3b52;
 }
 .svgimg .lamp-details {
-  fill: #202425;
+  fill: #334155;
 }
 .svgimg .lamp-accent {
-  fill: #2c3133;
+  fill: #475569;
 }
 .svgimg .lamp-bottom {
-  fill: linear-gradient(#202425, #0c0e10);
+  fill: #202425;
 }
 .svgimg .lamp-light {
-  fill: #efefef;
+  fill: #67e8f9;
 }
 
 @keyframes glow {
   0% {
-    text-shadow: 0 0 1rem #fefefe;
+    font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--text-bright);
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
   }
   50% {
     text-shadow: 0 0 1.85rem #ededed;
   }
   100% {
-    text-shadow: 0 0 1rem #fefefe;
+    font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--text-bright);
+  background: var(--main-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
   }
 }
 </style>

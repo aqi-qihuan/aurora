@@ -126,7 +126,7 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .reward-container {
-  @apply my-8;
+  margin: 0 0 2rem;
 }
 
 // 打赏触发按钮
@@ -140,13 +140,13 @@ export default defineComponent({
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
-  box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
-  transition: all 0.3s ease;
+  background: var(--main-gradient);
+  box-shadow: 0 8px 24px rgba(var(--text-accent-rgb), 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 
   &:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 30px rgba(255, 107, 107, 0.5);
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 12px 32px rgba(var(--text-accent-rgb), 0.36);
   }
 
   &:active {
@@ -180,7 +180,8 @@ export default defineComponent({
 }
 
 .reward-hint {
-  @apply text-sm text-ob-dim opacity-70;
+  @apply text-sm text-ob-dim;
+  opacity: 1;
 }
 
 @keyframes heartbeat {
@@ -198,36 +199,34 @@ export default defineComponent({
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  @apply bg-ob-deep-800 rounded-2xl;
   width: 360px;
   max-width: 90vw;
   z-index: 1001;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-card);
+  background: var(--background-secondary);
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--card-border);
   overflow: hidden;
 }
 
 .panel-header {
   @apply flex items-center justify-between px-6 py-4;
-  background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(255, 142, 83, 0.1) 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--card-border);
 }
 
 .panel-title {
   @apply text-lg font-semibold;
-  background: linear-gradient(135deg, #ff6b6b, #ff8e53);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-bright);
 }
 
 .close-btn {
-  @apply p-1.5 rounded-lg;
-  background: rgba(255, 255, 255, 0.06);
+  @apply p-1.5 rounded-lg flex items-center justify-center;
+  background: var(--accent-soft);
   transition: all 0.2s;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(var(--text-accent-rgb), 0.18);
   }
 
   svg {
@@ -247,20 +246,22 @@ export default defineComponent({
 }
 
 .tab-btn {
-  @apply flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  @apply flex-1 flex items-center justify-center gap-2 py-2.5 px-4;
+  border-radius: var(--radius-control);
+  background: var(--background-primary);
+  border: 1px solid var(--card-border);
   transition: all 0.2s;
   color: var(--text-dim);
 
   &.active {
-    background: linear-gradient(135deg, rgba(255, 107, 107, 0.15) 0%, rgba(255, 142, 83, 0.1) 100%);
-    border-color: rgba(255, 107, 107, 0.3);
-    color: #ff6b6b;
+    background: var(--accent-soft);
+    border-color: rgba(var(--text-accent-rgb), 0.45);
+    color: var(--text-accent);
   }
 
   &:hover:not(.active) {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--accent-soft);
+    border-color: rgba(var(--text-accent-rgb), 0.25);
   }
 
   svg {
@@ -292,17 +293,19 @@ export default defineComponent({
 }
 
 .qrcode-label {
-  @apply text-sm text-ob-dim opacity-70;
+  @apply text-sm text-ob-dim;
+  opacity: 1;
 }
 
 // 底部
 .reward-footer {
   @apply mt-6 pt-4;
-  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  border-top: 1px dashed var(--card-border);
 }
 
 .footer-text {
-  @apply text-center text-sm text-ob-dim opacity-60;
+  @apply text-center text-sm text-ob-dim;
+  opacity: 1;
 }
 
 // 遮罩层
@@ -312,8 +315,8 @@ export default defineComponent({
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 14, 26, 0.45);
+  backdrop-filter: blur(6px);
   z-index: 1000;
 }
 

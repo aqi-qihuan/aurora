@@ -80,7 +80,7 @@ export default defineComponent({
 }
 
 .empty-text {
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   color: var(--text-dim);
   margin: 0;
 }
@@ -96,7 +96,7 @@ export default defineComponent({
   background: var(--main-gradient);
   color: #fff;
   font-weight: 500;
-  font-size: 0.85rem;
+  font-size: 0.8125rem;
   border: none;
   outline: none;
   cursor: pointer;

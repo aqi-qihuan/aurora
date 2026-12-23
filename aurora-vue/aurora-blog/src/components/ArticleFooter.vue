@@ -89,7 +89,7 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .article-meta-footer {
-  @apply my-8;
+  margin: 2rem 0 1.5rem;
 }
 
 .meta-divider {
@@ -113,15 +113,15 @@ export default defineComponent({
   width: 18px;
   height: 18px;
   color: var(--text-accent);
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 .meta-content {
   @apply flex flex-wrap gap-x-6 gap-y-3;
   padding: 1rem 1.25rem;
   background: var(--bg-accent-05);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--card-border);
 }
 
 .meta-item {
@@ -138,7 +138,7 @@ export default defineComponent({
 
 .meta-label {
   @apply text-xs uppercase tracking-wider font-medium;
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 .meta-value {
@@ -151,7 +151,7 @@ export default defineComponent({
 
 .tag-badge {
   color: var(--text-accent);
-  opacity: 0.8;
+  opacity: 1;
   transition: opacity 0.2s;
 
   &:hover {

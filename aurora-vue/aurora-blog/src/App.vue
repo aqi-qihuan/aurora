@@ -191,20 +191,8 @@ export default defineComponent({
       wrapperStyle: computed(() => wrapperStyle.value),
 
       isMobile: computed(() => commonStore.isMobile),
-      cssVariables: computed(() => {
-        if (appStore.themeConfig.theme === 'theme-dark') {
-          return `
-            --text-accent: ${appStore.themeConfig.gradient.color_1};
-            --text-sub-accent: ${appStore.themeConfig.gradient.color_3};
-            --main-gradient: ${appStore.themeConfig.header_gradient_css};
-          `
-        }
-        return `
-          --text-accent: ${appStore.themeConfig.gradient.color_3};
-          --text-sub-accent: ${appStore.themeConfig.gradient.color_2};
-          --main-gradient: ${appStore.themeConfig.header_gradient_css};
-        `
-      }),
+      // 主题色彩变量统一由 body 上的 theme-light/theme-dark Token 提供，避免局部注入与弹窗 teleport 颜色不一致
+      cssVariables: computed(() => ({})),
       appWrapperClass,
       loadingBarClass
     }
@@ -226,11 +214,19 @@ export default defineComponent({
   -webkit-backdrop-filter: var(--glass-blur);
 }
 .el-dialog {
-  background-color: var(--glass-bg) !important;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border) !important;
-  border-radius: 1rem !important;
+  background-color: var(--background-secondary) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.28) !important;
+  max-width: calc(100vw - 32px);
+}
+.el-dialog__title {
+  color: var(--text-bright);
+  font-family: var(--font-heading);
+  font-weight: 600;
+}
+.el-overlay {
+  backdrop-filter: blur(4px);
 }
 body {
   background: var(--background-primary-alt);
@@ -276,7 +272,7 @@ body {
 .app-banner {
   content: '';
   display: block;
-  height: 600px;
+  height: clamp(320px, 52vh, 520px);
   position: absolute;
   top: 0;
   left: 0;
@@ -387,6 +383,12 @@ body {
     99% 64.75%,
     100% 65.7%
   );
+}
+
+@media (max-width: 768px) {
+  .app-banner {
+    height: 260px;
+  }
 }
 
 .app-banner-image {

@@ -349,27 +349,27 @@ ul {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: 40px;
+  min-width: 40px;
   padding: 6px 16px;
   border-radius: 9999px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-dim);
-  background: transparent;
-  border: 1px solid var(--text-dim);
-  opacity: 0.4;
+  background: var(--accent-soft);
+  border: 1px solid var(--card-border);
+  opacity: 1;
   cursor: pointer;
   transition: all 0.2s ease;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  
+
   &.active {
     opacity: 1;
-    color: #fff;
+    color: var(--accent-contrast, #ffffff);
     background: var(--text-accent);
     border-color: var(--text-accent);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: var(--accent-shadow);
   }
   
   &:active {

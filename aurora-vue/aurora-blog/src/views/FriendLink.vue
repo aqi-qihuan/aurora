@@ -208,7 +208,7 @@ export default defineComponent({
 }
 
 .link-intro {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--text-dim);
   line-height: 1.4;
   white-space: nowrap;
@@ -246,13 +246,13 @@ export default defineComponent({
 }
 
 .apply-text {
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   color: var(--text-secondary);
   margin-bottom: 0.4rem;
 }
 
 .apply-hint {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: var(--text-dim);
   letter-spacing: 0.02em;
 }

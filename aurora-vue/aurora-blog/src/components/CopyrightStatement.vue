@@ -136,28 +136,32 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .copyright-statement {
-  @apply bg-ob-deep-800 rounded-2xl my-8 overflow-hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  @apply overflow-hidden;
+  margin: 0 0 1.5rem;
+  border-radius: var(--radius-card);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
 }
 
 // 标题栏
 .copyright-header {
   @apply flex items-center gap-3 px-6 py-4;
-  background: linear-gradient(135deg, rgba(var(--text-accent-rgb, 99, 102, 241), 0.15) 0%, rgba(var(--text-accent-rgb, 99, 102, 241), 0.05) 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--card-border);
 }
 
 .copyright-icon {
   @apply flex-shrink-0;
   width: 20px;
   height: 20px;
-  color: var(--text-accent, #6366f1);
+  color: var(--text-accent);
 }
 
 .copyright-title {
   @apply text-sm font-semibold tracking-wide;
-  color: var(--text-accent, #6366f1);
+  color: var(--text-accent);
 }
 
 // 内容区
@@ -170,7 +174,7 @@ export default defineComponent({
   padding: 12px 0;
 
   &:not(:last-child) {
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+    border-bottom: 1px dashed var(--card-border);
   }
 
   &:first-child {
@@ -188,9 +192,9 @@ export default defineComponent({
   @apply flex-shrink-0 flex items-center justify-center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: rgba(var(--text-accent-rgb, 99, 102, 241), 0.1);
-  color: var(--text-accent, #6366f1);
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--text-accent);
 
   svg {
     width: 18px;
@@ -205,18 +209,18 @@ export default defineComponent({
 
 .item-label {
   @apply text-xs font-medium uppercase tracking-wider opacity-60;
-  color: var(--text-bright, #f3f4f6);
+  color: var(--text-bright);
 }
 
 .item-value {
   @apply text-sm leading-relaxed;
-  color: var(--text-normal, #d1d5db);
+  color: var(--text-normal);
 }
 
 // 链接样式
 .item-link {
   @apply cursor-pointer inline-flex items-center gap-2;
-  color: var(--text-accent, #6366f1);
+  color: var(--text-accent);
   text-decoration: none;
   transition: all 0.2s ease;
 
@@ -227,7 +231,9 @@ export default defineComponent({
 
 .link-text {
   @apply flex-1;
-  word-break: break-all;
+  overflow-wrap: break-word;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .copy-icon {
@@ -247,7 +253,7 @@ export default defineComponent({
 }
 
 .license-link {
-  color: var(--text-accent, #6366f1);
+  color: var(--text-accent);
   text-decoration: none;
   font-weight: 500;
   padding: 0 2px;
@@ -255,7 +261,7 @@ export default defineComponent({
   transition: all 0.2s ease;
 
   &:hover {
-    background: rgba(var(--text-accent-rgb, 99, 102, 241), 0.15);
+    background: rgba(var(--text-accent-rgb), 0.16);
   }
 }
 

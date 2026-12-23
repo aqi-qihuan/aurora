@@ -1,24 +1,22 @@
 <template>
-  <div id="footer" class="relative w-full pt-1" :style="gradientBackground">
-    <span class="bg-ob-deep-900 flex justify-center">
-      <div
-        class="bg-ob-deep-900 rounded-lg max-w-10/12 lg:max-w-screen-2xl text-sm text-ob-normal w-full py-6 px-6 grid grid-rows-1 lg:grid-rows-none lg:grid-cols-4 justify-center items-center gap-8 h-36 mx-auto">
-        <div
-          class="flex flex-col lg:flex-row gap-6 lg:gap-12 row-span-1 lg:col-span-5 text-center lg:text-left mx-auto">
-          <ul class="flex flex-col gap-2 mx-auto">
+  <div id="footer" class="relative w-full" :style="gradientBackground">
+    <span class="footer-shell flex justify-center">
+      <div class="text-sm text-ob-dim w-full py-8 px-6 mx-auto flex flex-col lg:flex-row justify-between items-center gap-6 max-w-screen-2xl">
+        <div class="flex flex-col lg:flex-row gap-3 lg:gap-10 items-center text-center lg:text-left mx-auto">
+          <ul class="flex flex-col gap-1.5 items-center lg:items-start">
             <li class="flex flex-row mx-auto">
               Copyright © 2022 - {{ currentYear }}
-              <b class="font-extrabold">&nbsp;{{ websiteConfig.author }}</b>
+              <b class="font-semibold">&nbsp;{{ websiteConfig.author }}</b>
             </li>
             <li v-if="websiteConfig.gonganBeianNumber != '' && websiteConfig.gonganBeianNumber != undefined" class="flex flex-row mx-auto">
               <a class="beian-link" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=41072802000219" target="_blank">
                 <img src="https://ws.aqi125.cn/aurora/config/gongan-beian-icon.png" style="float:left;"/> &nbsp;
-                <b class="font-extrabold border-b-2 border-ob hover:text-ob"> {{ websiteConfig.gonganBeianNumber }} </b>
+                <b class="font-semibold "> {{ websiteConfig.gonganBeianNumber }} </b>
               </a>
             </li>
             <li v-if="websiteConfig.beianNumber != '' && websiteConfig.beianNumber != undefined" class="flex flex-row mx-auto">
               <a class="beian-link" href="https://beian.miit.gov.cn/" target="_blank">
-                <b class="font-extrabold border-b-2 border-ob hover:text-ob"> {{ websiteConfig.beianNumber }} </b>
+                <b class="font-semibold "> {{ websiteConfig.beianNumber }} </b>
               </a>
             </li>
           </ul>
@@ -58,11 +56,29 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.footer-shell {
+  background: var(--background-primary);
+  border-top: 1px solid var(--card-border);
+  color: var(--text-dim);
+}
 .beian-link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 34px;
+  color: var(--text-dim);
+  transition: color 0.2s ease;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  &:hover {
+    color: var(--text-accent);
+  }
+}
+.beian-link img {
+  margin-right: 6px;
+}
+@media (max-width: 768px) {
+  .beian-link {
+    min-height: 40px;
+  }
 }
 </style>

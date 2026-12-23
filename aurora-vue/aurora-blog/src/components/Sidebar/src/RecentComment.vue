@@ -4,11 +4,11 @@
     <ul>
       <template v-if="comments.length > 0">
         <li
-          class="bg-ob-deep-900 px-2 py-3 mb-1.5 rounded-lg flex flex-row justify-items-center items-center shadow-sm hover:shadow-ob transition-shadow"
+          class="comment-item px-3 py-2.5 mb-2 rounded-xl flex flex-row items-center"
           v-for="comment in comments"
           :key="comment.id">
           <div class="flex-shrink-0 mr-2">
-            <div class="rounded-full ring-gray-100 overflow-hidden shaodw-lg w-9">
+            <div class="avatar-ring rounded-full overflow-hidden w-9 h-9">
               <template v-if="comment.avatar != null">
                 <img class="avatar-img" :src="comment.avatar" alt="" />
               </template>
@@ -22,7 +22,7 @@
               <span class="text-ob pr-2">
                 {{ comment.nickname }}
               </span>
-              <p class="text-gray-500">{{ comment.createTime }}</p>
+              <p class="text-ob-dim">{{ comment.createTime }}</p>
             </div>
             <div class="text-xs text-ob-bright commentContent">
               {{ comment.commentContent }}
@@ -88,7 +88,20 @@ export default defineComponent({
 
 <style lang="scss" scoped>
 .comment {
-  width: 70%;
+  width: 100%;
+  min-width: 0;
+}
+.comment-item {
+  background: var(--background-primary);
+  border: 1px solid var(--card-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  &:hover {
+    background: var(--accent-soft);
+    border-color: rgba(var(--text-accent-rgb), 0.25);
+  }
+}
+.avatar-ring {
+  box-shadow: 0 0 0 1px var(--card-border);
 }
 .commentContent {
   overflow: hidden;

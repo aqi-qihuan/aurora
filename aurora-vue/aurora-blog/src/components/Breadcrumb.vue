@@ -23,11 +23,15 @@ export default defineComponent({
 .breadcrumbs {
   position: relative;
   z-index: 20;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   li {
     position: relative;
     z-index: 20;
     &:after {
-      content: '>';
+      content: '/';
       position: absolute;
       top: 0.05rem;
       right: -0.95rem;

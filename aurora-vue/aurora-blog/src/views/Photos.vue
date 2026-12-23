@@ -158,7 +158,7 @@ export default defineComponent({
 }
 
 .empty-text {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   opacity: 0.5;
 }
 

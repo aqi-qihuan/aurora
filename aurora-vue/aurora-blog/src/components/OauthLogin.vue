@@ -77,7 +77,7 @@ export default defineComponent({
 }
 
 .oauth-hint {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--text-dim);
   letter-spacing: 0.04em;
   animation: hint-pulse 1.5s ease-in-out infinite;

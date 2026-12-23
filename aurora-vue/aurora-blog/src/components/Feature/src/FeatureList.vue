@@ -1,5 +1,5 @@
 <template>
-  <div class="inverted-main-grid py-8 gap-8 box-border">
+  <div class="inverted-main-grid py-6 gap-5 lg:gap-6 box-border">
     <div class="relative overflow-hidden h-56 lg:h-auto rounded-2xl bg-ob-deep-800 shadow-lg feature-list-hero">
       <div
         class="ob-gradient-plate opacity-90 relative z-10 bg-ob-deep-900 rounded-2xl flex justify-start items-end px-8 pb-10 shadow-md">
@@ -14,7 +14,7 @@
       <span class="absolute top-0 w-full h-full z-0" :style="gradientBackground" />
     </div>
 
-    <ul class="grid lg:grid-cols-2 gap-8">
+    <ul class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 min-w-0">
       <template v-if="featuredArticles.length > 0">
         <li v-for="(article, index) in featuredArticles" :key="article.id">
           <ArticleCard class="home-featured-article" :data="article" :style="{ animationDelay: index * 0.08 + 's' }" />

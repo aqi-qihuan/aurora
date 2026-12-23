@@ -32,16 +32,20 @@ html::-webkit-scrollbar {
   height: 12px;
 }
 
-html::-webkit-scrollbar-thumb { background: rgba(200, 170, 110, 0.4); border-radius: 10px; box-shadow: inset 1px 1px 1px rgba(200, 170, 110, 0.3), inset -1px -1px 1px rgba(0, 0, 0, 0.3); }
+html::-webkit-scrollbar-thumb { background: rgba(var(--text-accent-rgb), 0.35); border-radius: 10px; }
+
+html::-webkit-scrollbar-thumb:hover { background: rgba(var(--text-accent-rgb), 0.55); }
 
 html::-webkit-scrollbar-track { border: none; background: transparent; }
 
 div::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
-div::-webkit-scrollbar-thumb { background: rgba(200, 170, 110, 0.3); border-radius: 8px; }
+div::-webkit-scrollbar-thumb { background: rgba(var(--text-accent-rgb), 0.28); border-radius: 8px; }
+
+div::-webkit-scrollbar-thumb:hover { background: rgba(var(--text-accent-rgb), 0.45); }
 
 div::-webkit-scrollbar-track {
   border: none;

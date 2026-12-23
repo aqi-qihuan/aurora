@@ -67,7 +67,7 @@
       <div class="card col-wide">
         <div class="card-header">
           <div class="card-title">
-            <span class="title-icon" style="background: var(--warning-light)">
+            <span class="title-icon" style="background: var(--warning-light); color: var(--warning)">
               <el-icon><DataAnalysis /></el-icon>
             </span>
             文章浏览量排行
@@ -80,7 +80,7 @@
       <div class="card col-narrow">
         <div class="card-header">
           <div class="card-title">
-            <span class="title-icon" style="background: var(--info-light)">
+            <span class="title-icon" style="background: var(--info-light); color: var(--info)">
               <el-icon><PieChart /></el-icon>
             </span>
             分类统计
@@ -97,7 +97,7 @@
       <div class="card col-wide">
         <div class="card-header">
           <div class="card-title">
-            <span class="title-icon" style="background: var(--success-light)">
+            <span class="title-icon" style="background: var(--success-light); color: var(--success)">
               <el-icon><Location /></el-icon>
             </span>
             用户地域分布
@@ -123,7 +123,7 @@
       <div class="card col-narrow">
         <div class="card-header">
           <div class="card-title">
-            <span class="title-icon" style="background: rgba(236, 72, 153, 0.08)">
+            <span class="title-icon" style="background: rgba(139, 92, 246, 0.12); color: var(--neon-purple)">
               <el-icon><CollectionTag /></el-icon>
             </span>
             热门标签
@@ -226,24 +226,24 @@ const chartColors = computed(() => {
       border: '#475569',
       splitLine: '#334155',
       tooltipBg: 'rgba(15, 23, 42, 0.95)',
-      tooltipBorder: 'rgba(0, 212, 255, 0.3)',
+      tooltipBorder: 'rgba(14, 165, 233, 0.3)',
       tooltipText: '#F8FAFC',
-      primary: '#00D4FF',
+      primary: '#22D3EE',
       primaryLight: '#60A5FA',
       // 深色模式地图 - 提高对比度，增加可读性
       mapArea: '#272F42',
-      mapBorder: 'rgba(0, 212, 255, 0.6)',
+      mapBorder: 'rgba(14, 165, 233, 0.6)',
       mapEmphasis: '#3D4A5C',
-      mapShadow: 'rgba(0, 212, 255, 0.4)',
+      mapShadow: 'rgba(14, 165, 233, 0.4)',
       visualMapBg: '#272F42',
       visualMapText: '#E2E8F0',
       // 深色模式 visualMap 颜色 - 使用霓虹色系
-      visualMapColors: ['#FF2D92', '#BF5AF2', '#00D4FF', '#00FF88'],
+      visualMapColors: ['#FF2D92', '#BF5AF2', '#22D3EE', '#00FF88'],
       gradient1: '#60A5FA',
       gradient2: '#2563EB',
-      areaOpacity1: 'rgba(0, 212, 255, 0.35)',
-      areaOpacity2: 'rgba(0, 212, 255, 0.02)',
-      pieColors: ['#00D4FF','#60A5FA','#BF5AF2','#A78BFA','#FF9F0A','#00FF88','#FF2D92','#F59E0B','#06B6D4','#EC4899']
+      areaOpacity1: 'rgba(14, 165, 233, 0.35)',
+      areaOpacity2: 'rgba(14, 165, 233, 0.02)',
+      pieColors: ['#22D3EE','#60A5FA','#BF5AF2','#A78BFA','#FF9F0A','#00FF88','#FF2D92','#F59E0B','#06B6D4','#EC4899']
     }
   }
   return {
@@ -273,10 +273,10 @@ const chartColors = computed(() => {
 
 // 统计卡片
 const stats = ref([
-  { title: '访问量', value: 0, icon: View, gradient: 'linear-gradient(135deg, #3B82F6, #2563EB)', trend: 12 },
-  { title: '用户量', value: 0, icon: User, gradient: 'linear-gradient(135deg, #8B5CF6, #7C3AED)', trend: 8 },
-  { title: '文章量', value: 0, icon: Document, gradient: 'linear-gradient(135deg, #F97316, #EA580C)', trend: 15 },
-  { title: '留言量', value: 0, icon: ChatDotRound, gradient: 'linear-gradient(135deg, #10B981, #059669)', trend: -3 }
+  { title: '访问量', value: 0, icon: View, gradient: 'rgba(59, 130, 246, 0.10)', trend: 12 },
+  { title: '用户量', value: 0, icon: User, gradient: 'rgba(139, 92, 246, 0.10)', trend: 8 },
+  { title: '文章量', value: 0, icon: Document, gradient: 'rgba(245, 158, 11, 0.12)', trend: 15 },
+  { title: '留言量', value: 0, icon: ChatDotRound, gradient: 'rgba(16, 185, 129, 0.10)', trend: -3 }
 ])
 
 // 标签数据
@@ -447,7 +447,7 @@ const userAreaOption = computed(() => ({
       // 深色模式 - 霓虹色系，对比度更高
       { gt: 100, label: '100+', color: '#FF2D92' },
       { gte: 51, lte: 100, label: '51-100', color: '#BF5AF2' },
-      { gte: 21, lte: 50, label: '21-50', color: '#00D4FF' },
+      { gte: 21, lte: 50, label: '21-50', color: '#22D3EE' },
       { gt: 0, lte: 20, label: '1-20', color: '#00FF88' }
     ] : [
       // 浅色模式 - 经典色系
@@ -471,7 +471,7 @@ const userAreaOption = computed(() => ({
     emphasis: {
       itemStyle: {
         areaColor: chartColors.value.mapEmphasis,
-        borderColor: isDark.value ? '#00D4FF' : '#3B82F6',
+        borderColor: isDark.value ? '#22D3EE' : '#3B82F6',
         borderWidth: isDark.value ? 2 : 1.5,
         shadowColor: isDark.value ? chartColors.value.mapShadow : 'rgba(59, 130, 246, 0.2)',
         shadowBlur: isDark.value ? 15 : 12,
@@ -480,7 +480,7 @@ const userAreaOption = computed(() => ({
       },
       label: {
         show: true,
-        color: isDark.value ? '#00D4FF' : '#1E293B',
+        color: isDark.value ? '#22D3EE' : '#1E293B',
         fontSize: 12,
         fontWeight: 600
       }
@@ -497,7 +497,7 @@ const userAreaOption = computed(() => ({
     emphasis: {
       itemStyle: {
         areaColor: chartColors.value.mapEmphasis,
-        borderColor: isDark.value ? '#00D4FF' : '#3B82F6',
+        borderColor: isDark.value ? '#22D3EE' : '#3B82F6',
         borderWidth: isDark.value ? 2 : 1.5,
         shadowColor: isDark.value ? chartColors.value.mapShadow : 'rgba(59, 130, 246, 0.2)',
         shadowBlur: isDark.value ? 20 : 15
@@ -506,9 +506,9 @@ const userAreaOption = computed(() => ({
     select: {
       itemStyle: {
         areaColor: isDark.value ? '#3D4A5C' : '#DBEAFE',
-        borderColor: isDark.value ? '#00D4FF' : '#2563EB',
+        borderColor: isDark.value ? '#22D3EE' : '#2563EB',
         borderWidth: 2,
-        shadowColor: isDark.value ? 'rgba(0, 212, 255, 0.3)' : 'rgba(59, 130, 246, 0.25)',
+        shadowColor: isDark.value ? 'rgba(14, 165, 233, 0.3)' : 'rgba(59, 130, 246, 0.25)',
         shadowBlur: 10
       }
     }
@@ -622,10 +622,9 @@ onBeforeUnmount(() => {
 <style scoped>
 /* ===== 页面容器 ===== */
 .dashboard-page {
-  padding: var(--page-padding, 20px);
-  max-width: 1440px;
+  padding: 0;
   margin: 0 auto;
-  animation: fadeIn 0.5s ease;
+  animation: fadeIn 0.4s ease;
 }
 
 /* ===== 问候横幅 ===== */
@@ -669,8 +668,8 @@ onBeforeUnmount(() => {
 }
 
 .date-day {
-  font-size: 32px;
-  font-weight: 800;
+  font-size: 30px;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -708,45 +707,28 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
-.stat-card {
-  position: relative;
-  background: var(--bg-base);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg, 12px);
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  transition: all 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
-  animation: slideUp 0.5s ease both;
-  animation-delay: var(--delay);
-  cursor: default;
-}
+.stat-card { position: relative; background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-card, 14px); padding: 20px; display: flex; align-items: center; gap: 16px; transition: all 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); animation: slideUp 0.5s ease both; animation-delay: var(--delay); cursor: default; box-shadow: var(--shadow-sm); }
 
-.stat-card:hover {
-  border-color: var(--primary);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-3px);
-}
+.stat-card:hover { border-color: var(--border-glow); box-shadow: var(--shadow-md); transform: translateY(-2px); }
 
 .stat-bg-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg, 12px);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
   flex-shrink: 0;
-  transition: transform 0.3s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+  transition: background-color 0.2s ease;
 }
 
-.stat-card:hover .stat-bg-icon {
-  transform: scale(1.08) rotate(3deg);
-}
+.stats-grid .stat-card:nth-child(1) .stat-bg-icon { color: var(--primary); }
+.stats-grid .stat-card:nth-child(2) .stat-bg-icon { color: var(--neon-purple); }
+.stats-grid .stat-card:nth-child(3) .stat-bg-icon { color: var(--warning); }
+.stats-grid .stat-card:nth-child(4) .stat-bg-icon { color: var(--success); }
 
 .stat-info {
   display: flex;
@@ -754,20 +736,9 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-.stat-label {
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
-  margin-bottom: 4px;
-}
+.stat-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-bottom: 4px; }
 
-.stat-value {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--text-primary);
-  font-family: var(--font-mono, monospace);
-  line-height: 1.2;
-}
+.stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary); font-family: var(--font-mono, monospace); line-height: 1.2; }
 
 .stat-trend {
   display: inline-flex;
@@ -787,9 +758,11 @@ onBeforeUnmount(() => {
 .card {
   background: var(--bg-base);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-card, 14px);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 20px;
-  transition: all 0.3s var(--ease-out);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .card:hover {
@@ -801,7 +774,8 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 22px 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .card-title {
@@ -825,7 +799,7 @@ onBeforeUnmount(() => {
 }
 
 .card-body {
-  padding: 16px 22px 22px;
+  padding: 16px 20px 20px;
   position: relative;
 }
 
@@ -833,7 +807,7 @@ onBeforeUnmount(() => {
 .grid-2col {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
-  gap: 20px;
+  gap: 16px;
 }
 
 .col-wide, .col-narrow {
@@ -856,8 +830,8 @@ onBeforeUnmount(() => {
 
 /* ===== 工具按钮 ===== */
 .icon-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-md, 8px);
   border: 1px solid var(--border-default);
   background: var(--bg-surface);
@@ -947,8 +921,8 @@ onBeforeUnmount(() => {
 
 /* ===== 暗色模式 ===== */
 [data-theme="dark"] .greeting-banner {
-  background: linear-gradient(135deg, #1E293B 0%, #0F172A 50%, #1E1B4B 100%);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: var(--gradient-primary);
+  border: none;
 }
 
 [data-theme="dark"] .greeting-date {
@@ -956,8 +930,8 @@ onBeforeUnmount(() => {
 }
 
 [data-theme="dark"] .stat-card:hover {
-  border-color: rgba(59, 130, 246, 0.4);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), 0 0 15px var(--primary-glow);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-md);
 }
 
 [data-theme="dark"] .card:hover {
@@ -971,8 +945,8 @@ onBeforeUnmount(() => {
 }
 
 [data-theme="dark"] .card:has(.chart-map):hover {
-  border-color: rgba(59, 130, 246, 0.4);
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-md);
 }
 
 /* 地图切换按钮深色模式 */
@@ -990,13 +964,14 @@ onBeforeUnmount(() => {
 }
 
 [data-theme="dark"] .toggle-btn.active {
-  background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-purple) 100%);
-  box-shadow: 0 0 12px rgba(0, 212, 255, 0.4);
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: none;
 }
 
 [data-theme="dark"] .toggle-btn:hover:not(.active) {
   background: rgba(59, 130, 246, 0.15);
-  color: var(--neon-blue);
+  color: var(--primary);
 }
 
 /* ===== 动画 ===== */
@@ -1027,7 +1002,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 767px) {
   .dashboard-page {
-    padding: var(--page-padding-mobile, 12px);
+    padding: 0;
   }
 
   .greeting-banner {
@@ -1064,7 +1039,7 @@ onBeforeUnmount(() => {
   }
 
   .card-header {
-    padding: 14px 16px 0;
+    padding: 14px 16px;
   }
 
   .card-body {
@@ -1073,6 +1048,11 @@ onBeforeUnmount(() => {
 
   .chart-map {
     height: 280px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
   }
 }
 </style>

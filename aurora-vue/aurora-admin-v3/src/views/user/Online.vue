@@ -120,7 +120,7 @@
     </el-card>
 
     <!-- 下线确认对话框 -->
-    <el-dialog v-model="isOffline" width="400px" custom-class="elegant-dialog" :show-close="false">
+    <el-dialog v-model="isOffline" width="400px" class="elegant-dialog" :show-close="false">
       <template #header>
         <div class="dialog-title-container">
           <div class="dialog-icon-wrapper warning">
@@ -262,98 +262,40 @@ const confirmOffline = () => {
 <style scoped>
 /* ==================== 页面容器 ==================== */
 .online-page {
-  padding: 4px;
+  padding: 0;
 }
 
 /* ==================== 统计卡片 ==================== */
-.stats-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 20px;
-}
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
 
-.stat-card {
-  background: var(--bg-card, #fff);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid var(--border-light, rgba(0, 0, 0, 0.04));
-}
+.stat-card { background: var(--bg-elevated); border-radius: var(--radius-card, 14px); padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow-sm); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid var(--border-light); }
 
-.stat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md, 0 8px 25px rgba(0, 0, 0, 0.1));
-}
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--border-glow); }
 
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  flex-shrink: 0;
-}
+.stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
 
-.stat-icon.primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #fff;
-}
+.stat-icon.primary { background: var(--primary-light); color: var(--primary); }
 
-.stat-icon.success {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-  color: #fff;
-}
+.stat-icon.success { background: var(--success-light); color: var(--success); }
 
-.stat-icon.warning {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  color: #fff;
-}
+.stat-icon.warning { background: var(--warning-light); color: var(--warning); }
 
 .stat-info {
   display: flex;
   flex-direction: column;
 }
 
-.stat-value {
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--text-primary, #1a1a2e);
-  line-height: 1.2;
-}
+.stat-value { font-size: 26px; font-weight: 700; color: var(--text-primary, #1a1a2e); line-height: 1.2; }
 
-.stat-label {
-  font-size: 13px;
-  color: var(--text-muted, #8e8ea0);
-  margin-top: 2px;
-}
+.stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
 /* ==================== 主内容卡片 ==================== */
-.main-card {
-  border-radius: 16px;
-  border: 1px solid var(--border-light, rgba(0, 0, 0, 0.06));
-  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.04));
-}
+.main-card { border-radius: var(--radius-card, 14px); border: 1px solid var(--border-light, rgba(0, 0, 0, 0.06)); box-shadow: var(--shadow-sm); }
 
-.main-card :deep(.el-card__body) {
-  padding: 24px;
-}
+.main-card :deep(.el-card__body) { padding: 20px; }
 
 /* ==================== 工具栏 ==================== */
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
+.toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
 
 .toolbar-left {
   display: flex;
@@ -369,14 +311,14 @@ const confirmOffline = () => {
   border-radius: 10px;
   font-weight: 600;
   padding: 9px 18px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
   border: none;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .btn-refresh:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .search-input {
@@ -391,8 +333,8 @@ const confirmOffline = () => {
 }
 
 .search-input :deep(.el-input__wrapper):focus-within {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
 }
 
 /* ==================== 表格 ==================== */
@@ -414,7 +356,7 @@ const confirmOffline = () => {
 }
 
 .online-table :deep(.el-table__row:hover > td) {
-  background: var(--bg-hover, rgba(102, 126, 234, 0.03)) !important;
+  background: var(--bg-hover, rgba(59, 130, 246, 0.03)) !important;
 }
 
 /* 头像 */
@@ -425,8 +367,8 @@ const confirmOffline = () => {
 
 .online-table :deep(.el-table__row:hover) .online-avatar {
   transform: scale(1.1);
-  border-color: rgba(102, 126, 234, 0.3);
-  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.15);
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.15);
 }
 
 /* 昵称 */
@@ -462,8 +404,8 @@ const confirmOffline = () => {
 }
 
 .browser-chrome {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.12), rgba(118, 75, 162, 0.12));
-  color: #667eea;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(118, 75, 162, 0.12));
+  color: var(--primary);
 }
 
 .browser-firefox {
@@ -541,33 +483,13 @@ const confirmOffline = () => {
   gap: 12px;
 }
 
-.dialog-icon-wrapper {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-}
+.dialog-icon-wrapper { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0; flex-shrink: 0; }
 
-.dialog-icon-wrapper.warning {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(251, 191, 36, 0.12));
-  color: #f59e0b;
-}
+.dialog-icon-wrapper.warning { background: var(--warning-light); color: var(--warning); }
 
-.dialog-title-text {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-primary, #1a1a2e);
-}
+.dialog-title-text { font-size: 16px; font-weight: 600; color: var(--text-primary, #1a1a2e); }
 
-.dialog-content-text {
-  font-size: 14px;
-  color: var(--text-secondary, #666);
-  line-height: 1.6;
-  padding-left: 56px;
-}
+.dialog-content-text { font-size: 14px; color: var(--text-secondary, #666); line-height: 1.7; padding-left: 0; }
 
 .dialog-content-text strong {
   color: var(--text-primary, #1a1a2e);
@@ -579,25 +501,11 @@ const confirmOffline = () => {
   justify-content: flex-end;
 }
 
-.btn-cancel {
-  border-radius: 10px;
-  font-weight: 500;
-  padding: 9px 20px;
-}
+.btn-cancel { border-radius: 8px; font-weight: 500; padding: 0 20px; height: 38px; }
 
-.btn-confirm-danger {
-  border-radius: 10px;
-  font-weight: 600;
-  padding: 9px 20px;
-  background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
-  border: none;
-  transition: all 0.3s;
-}
+.btn-confirm-danger { border-radius: 8px; font-weight: 500; padding: 0 20px; transition: all 0.3s; height: 38px; }
 
-.btn-confirm-danger:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
-}
+
 
 /* ==================== 深色模式 ==================== */
 [data-theme="dark"] .stat-card {
@@ -615,7 +523,7 @@ const confirmOffline = () => {
 }
 
 [data-theme="dark"] .online-table :deep(.el-table__row:hover > td) {
-  background: rgba(102, 126, 234, 0.06) !important;
+  background: rgba(59, 130, 246, 0.06) !important;
 }
 
 [data-theme="dark"] .action-btn {
@@ -624,7 +532,7 @@ const confirmOffline = () => {
 }
 
 [data-theme="dark"] .browser-chrome {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.18), rgba(118, 75, 162, 0.18));
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(118, 75, 162, 0.18));
 }
 
 [data-theme="dark"] .browser-firefox {

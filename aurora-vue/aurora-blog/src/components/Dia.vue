@@ -205,7 +205,7 @@ export default defineComponent({
   min-height: 60px;
   border-radius: 6px;
   padding: 0.2rem 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 800;
   background: var(--background-secondary);
   overflow: hidden;

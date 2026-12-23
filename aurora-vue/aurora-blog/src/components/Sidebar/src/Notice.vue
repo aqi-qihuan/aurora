@@ -29,6 +29,6 @@ export default defineComponent({
 <style lang="scss" scoped>
 .notice {
   word-wrap: break-word;
-  word-break: break-all;
+  overflow-wrap: break-word; word-break: normal;
 }
 </style>

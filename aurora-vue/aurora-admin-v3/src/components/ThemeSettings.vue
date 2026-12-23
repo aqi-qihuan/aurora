@@ -6,7 +6,7 @@
       :with-header="false"
       :modal="true"
       :append-to-body="true"
-      custom-class="theme-drawer"
+      class="theme-drawer"
       @close="handleClose"
     >
       <div class="theme-settings-panel">
@@ -76,7 +76,6 @@
               <span>启用动画</span>
               <el-switch
                 v-model="animationEnabled"
-                active-color="#409EFF"
                 @change="toggleAnimation"
               />
             </div>
@@ -102,7 +101,6 @@
               <span>侧边栏折叠</span>
               <el-switch
                 v-model="sidebarCollapsed"
-                active-color="#409EFF"
                 @change="toggleSidebar"
               />
             </div>
@@ -110,7 +108,6 @@
               <span>标签页显示</span>
               <el-switch
                 v-model="showTabs"
-                active-color="#409EFF"
                 @change="toggleTabs"
               />
             </div>
@@ -131,6 +128,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { applyAccentColor, resetAccentColor } from '../utils/themeColor'
 import {
   Brush, Close, Check, Sunny, Opportunity, VideoPlay,
   Grid, RefreshLeft
@@ -148,7 +146,7 @@ const emit = defineEmits(['update:visible', 'toggle-tabs'])
 const drawerVisible = ref(props.visible)
 const isMobile = ref(false)
 const currentTheme = ref('light')
-const currentAccent = ref('#2563EB')
+const currentAccent = ref('#3B82F6')
 const animationEnabled = ref(true)
 const animationSpeed = ref(1)
 const sidebarCollapsed = ref(false)
@@ -206,12 +204,8 @@ const loadSettings = () => {
   const savedAccent = localStorage.getItem('aurora-accent-color')
   if (savedAccent) {
     currentAccent.value = savedAccent
-    // 应用强调色
-    root.style.setProperty('--color-primary', savedAccent)
-    const lightColor = adjustColor(savedAccent, 20)
-    const darkColor = adjustColor(savedAccent, -20)
-    root.style.setProperty('--color-primary-light', lightColor)
-    root.style.setProperty('--color-primary-dark', darkColor)
+    // 应用强调色（同步品牌 token 与 Element Plus 主色）
+    applyAccentColor(savedAccent, root)
   }
 
   const savedAnimation = localStorage.getItem('aurora-animation-enabled')
@@ -271,23 +265,9 @@ const setAccentColor = (color) => {
   currentAccent.value = color
   localStorage.setItem('aurora-accent-color', color)
 
-  const root = document.documentElement
-  root.style.setProperty('--color-primary', color)
-
-  const lightColor = adjustColor(color, 20)
-  const darkColor = adjustColor(color, -20)
-  root.style.setProperty('--color-primary-light', lightColor)
-  root.style.setProperty('--color-primary-dark', darkColor)
+  applyAccentColor(color)
 
   ElMessage.success('强调色已更新')
-}
-
-const adjustColor = (color, amount) => {
-  const num = parseInt(color.replace('#', ''), 16)
-  const r = Math.min(255, Math.max(0, (num >> 16) + amount))
-  const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amount))
-  const b = Math.min(255, Math.max(0, (num & 0x00FF) + amount))
-  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')
 }
 
 const toggleAnimation = (enabled) => {
@@ -337,13 +317,14 @@ const resetSettings = () => {
     localStorage.removeItem('aurora-dark-mode')
     localStorage.removeItem('aurora-theme-follow-system')
     localStorage.removeItem('aurora-accent-color')
+    localStorage.removeItem('theme-color')
     localStorage.removeItem('aurora-animation-enabled')
     localStorage.removeItem('aurora-animation-speed')
     localStorage.removeItem('aurora-sidebar-collapsed')
     localStorage.removeItem('aurora-show-tabs')
 
     currentTheme.value = 'light'
-    currentAccent.value = '#2563EB'
+    currentAccent.value = '#3B82F6'
     animationEnabled.value = true
     animationSpeed.value = 1
     sidebarCollapsed.value = false
@@ -351,9 +332,7 @@ const resetSettings = () => {
 
     const root = document.documentElement
     root.removeAttribute('data-theme')
-    root.style.removeProperty('--color-primary')
-    root.style.removeProperty('--color-primary-light')
-    root.style.removeProperty('--color-primary-dark')
+    resetAccentColor(root)
     updateAnimationSpeed(1)
 
     ElMessage.success('已恢复默认设置')
@@ -554,7 +533,7 @@ onBeforeUnmount(() => {
   height: 12px;
   background: #1B2336;
   border-bottom: 1px solid #3B82F6;
-  box-shadow: 0 0 4px rgba(0, 212, 255, 0.2);
+  box-shadow: 0 0 4px rgba(14, 165, 233, 0.2);
 }
 
 .mode-preview.dark .preview-sidebar {
@@ -673,6 +652,15 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
+.theme-settings-panel .el-switch {
+  --el-switch-on-color: var(--primary);
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+}
+
 .panel-body::-webkit-scrollbar {
   width: 6px;
 }
@@ -721,8 +709,13 @@ onBeforeUnmount(() => {
   }
 
   .color-item {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .close-btn {
+    width: 44px;
+    height: 44px;
   }
 }
 </style>

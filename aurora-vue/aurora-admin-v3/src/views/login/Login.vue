@@ -237,19 +237,19 @@ const handleLogin = () => {
   width: 64px;
   height: 64px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
+  background: var(--gradient-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fbbf24;
-  box-shadow: 0 4px 24px rgba(251, 191, 36, 0.25);
+  color: #ffffff;
+  box-shadow: 0 8px 28px rgba(37, 99, 235, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .brand-name {
   font-size: 36px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
   margin: 0;
 }
 
@@ -283,9 +283,9 @@ const handleLogin = () => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #fbbf24;
+  background: #38bdf8;
   flex-shrink: 0;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
 }
 
 /* 浮动粒子 */
@@ -413,9 +413,9 @@ const handleLogin = () => {
   width: 100%;
   height: 46px;
   padding: 0 14px 0 42px;
-  border-radius: var(--radius-lg, 12px);
-  border: 1.5px solid var(--border-default);
-  background: var(--bg-surface);
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 14px;
   font-family: var(--font-sans);
@@ -429,7 +429,7 @@ const handleLogin = () => {
 
 .form-input:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-light);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 .form-input:focus ~ .input-icon,
@@ -474,7 +474,7 @@ const handleLogin = () => {
 .login-btn {
   width: 100%;
   height: 46px;
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-md, 8px);
   border: none;
   background: var(--gradient-primary);
   color: #fff;
@@ -563,10 +563,10 @@ const handleLogin = () => {
   50% { transform: translateY(-20px) scale(1.2); opacity: 0.6; }
 }
 
-/* ===== 暗色模式 - 极客风 ===== */
+/* ===== 暗色模式（保持同一品牌色与聚焦光晕） ===== */
 [data-theme="dark"] .login-panel {
   background: var(--bg-base);
-  border-left: 1px solid rgba(0, 212, 255, 0.15);
+  border-left: 1px solid var(--border-light);
   position: relative;
   overflow: hidden;
 }
@@ -578,45 +578,23 @@ const handleLogin = () => {
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--neon-blue, #00D4FF), var(--neon-purple, #BF5AF2), var(--neon-pink, #FF2D92));
-  opacity: 0.8;
+  background: var(--gradient-primary);
+  opacity: 0.9;
 }
 
 [data-theme="dark"] .form-input {
-  background: var(--bg-deep);
-  border-color: rgba(71, 85, 105, 0.5);
+  background: var(--bg-elevated);
+  border-color: var(--border-default);
 }
 
 [data-theme="dark"] .form-input:focus {
-  border-color: var(--neon-blue, #00D4FF);
-  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12), 0 0 15px rgba(0, 212, 255, 0.2);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
 }
 
 [data-theme="dark"] .password-toggle:hover {
-  background: rgba(0, 212, 255, 0.08);
-  color: var(--neon-blue, #00D4FF);
-}
-
-[data-theme="dark"] .login-btn {
-  background: linear-gradient(135deg, var(--neon-blue, #00D4FF) 0%, var(--neon-purple, #BF5AF2) 100%);
-  box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
-}
-
-[data-theme="dark"] .login-btn:hover:not(:disabled) {
-  box-shadow: 0 6px 28px rgba(0, 212, 255, 0.6);
-  transform: translateY(-2px);
-}
-
-[data-theme="dark"] .brand-logo {
-  background: rgba(0, 212, 255, 0.15);
-  box-shadow: 0 4px 24px rgba(0, 212, 255, 0.3);
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-[data-theme="dark"] .brand-logo-sm {
-  background: rgba(0, 212, 255, 0.12);
-  color: var(--neon-blue, #00D4FF);
-  box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
 /* ===== 响应式 ===== */

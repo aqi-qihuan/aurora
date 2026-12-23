@@ -70,21 +70,27 @@ export default defineComponent({
 
 <style scoped>
 .diamond-icon {
-  color: #fff;
+  color: var(--text-dim);
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .diamond-icon :deep(.svg-icon) {
-  width: 1.5em !important;
-  height: 1.5em !important;
-  min-width: 1.5em !important;
-  min-height: 1.5em !important;
+  width: 1.25em !important;
+  height: 1.25em !important;
+  min-width: 1.25em !important;
+  min-height: 1.25em !important;
   overflow: visible !important;
   display: inline-block !important;
-  fill: #fff !important;
-  color: #fff !important;
+  fill: currentColor !important;
+  color: currentColor !important;
 }
 
 .diamond-icon :deep(svg use) {
   fill: inherit !important;
+}
+
+a:hover .diamond-icon {
+  color: var(--text-accent);
+  transform: translateY(-2px);
 }
 </style>

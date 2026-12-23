@@ -142,7 +142,7 @@ export default defineComponent({
   position: relative;
   z-index: 2;
   animation: icon-bob 3s ease-in-out infinite;
-  filter: drop-shadow(0 2px 8px rgba(var(--text-accent-rgb, 100, 149, 237), 0.3));
+  filter: drop-shadow(0 2px 8px rgba(var(--text-accent-rgb, 14, 155, 184), 0.3));
 }
 
 .intro-icon-ring {
@@ -167,7 +167,7 @@ export default defineComponent({
 }
 
 .message-hint {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--text-dim);
   letter-spacing: 0.04em;
   animation: text-fade-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;

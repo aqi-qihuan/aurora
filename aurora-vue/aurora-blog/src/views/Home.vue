@@ -33,7 +33,7 @@
             </li>
           </template>
           <template v-else-if="categories.length === 0">
-            <li v-for="i in 6" :key="i" style="position: relative; top: -4px">
+            <li v-for="i in 6" :key="i">
               <ob-skeleton tag="span" width="60px" height="33px" />
             </li>
           </template>
@@ -41,7 +41,7 @@
         <span :class="expanderClass" @click="expandHandler">
           <svg-icon icon-class="chevron" />
         </span>
-        <transition-group name="stagger-fade" tag="ul" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        <transition-group name="stagger-fade" tag="ul" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6">
           <template v-if="haveArticles === true">
             <li v-for="(article, index) in articles" :key="article.id">
               <ArticleCard class="home-article" :data="article" :style="{ animationDelay: Number(index) * 0.06 + 's' }" />
@@ -262,7 +262,7 @@ export default defineComponent({
       })
     }
     const activeTabStyle = (categoryId: any) => {
-      if (categoryId === activeTab.value) return { background: appStore.themeConfig.header_gradient_css }
+      if (categoryId === activeTab.value) return { color: '#ffffff' }
       return {}
     }
     const pageChangeHandler = (current: number) => {
@@ -305,11 +305,11 @@ export default defineComponent({
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
-      -webkit-line-clamp: 5;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
     }
     .article-footer {
-      margin-top: 13px;
+      margin-top: auto;
     }
   }
 }

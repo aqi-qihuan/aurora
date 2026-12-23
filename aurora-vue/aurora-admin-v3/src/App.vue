@@ -9,6 +9,7 @@
 
 <script setup>
 import { onMounted } from 'vue'
+import { applyAccentColor } from './utils/themeColor'
 
 // 应用初始化时恢复主题设置
 onMounted(() => {
@@ -33,16 +34,13 @@ onMounted(() => {
   // 恢复强调色
   const savedAccent = localStorage.getItem('aurora-accent-color')
   if (savedAccent) {
-    root.style.setProperty('--color-primary', savedAccent)
+    applyAccentColor(savedAccent, root)
   }
 })
 </script>
 
 <style>
-/* 引入极客风设计系统变量 */
-@import './styles/variables.css';
-/* 引入极客风组件样式 */
-@import './styles/components.css';
+/* variables.css 与 components.css 统一由 main.ts 引入一次，避免重复打包 */
 /* 引入极客风动画效果 */
 @import './styles/geek-animations.css';
 /* 引入极客风管理页面样式 */

@@ -31,7 +31,7 @@
           v-else
           class="post-title text-white uppercase"
           width="100%"
-          height="clamp(1.2rem, calc(1rem + 3.5vw), 4rem)" />
+          height="clamp(2.25rem, calc(1.5rem + 1.8vw), 3rem)" />
         <div class="flex flex-row items-center justify-start mt-8 mb-4">
           <div class="post-footer" v-if="article.author">
             <img
@@ -97,7 +97,7 @@
             <div class="markdown-body" ref="articleRef" v-html="article.articleContent" />
           </div>
         </template>
-        <div v-else class="bg-ob-deep-800 px-14 py-16 rounded-2xl shadow-xl block min-h-screen">
+        <div v-else class="inner-page-base bg-ob-deep-800 p-5 md:p-8 lg:p-12 block min-h-[60vh]">
           <ob-skeleton tag="div" :count="1" height="36px" width="150px" class="mb-6" />
           <br />
           <ob-skeleton tag="div" :count="35" height="16px" width="100px" class="mr-2" />
@@ -126,7 +126,7 @@
           <Sticky :stickyTop="32" endingElId="footer" dynamicElClass="#sticky-sidebar">
             <div id="sticky-sidebar">
               <transition name="fade-slide-y" mode="out-in">
-                <div class="sidebar-box mb-4">
+                <div class="sidebar-box">
                   <SubTitle :title="'titles.toc'" icon="toc" />
                   <div id="toc1"></div>
                 </div>
@@ -433,124 +433,6 @@ export default defineComponent({
 })
 </script>
 <style lang="scss">
-.post-html {
-  word-wrap: break-word;
-  word-break: break-all;
-}
-#toc1 {
-  max-height: 470px;
-  overflow: hidden scroll;
-  scrollbar-width: thin;
-  scrollbar-color: var(--text-accent) transparent;
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: var(--text-accent);
-    border-radius: 4px;
-    opacity: 0.4;
-  }
-}
-#toc1 > ol {
-  list-style: none;
-  counter-reset: li;
-  padding-left: 1.5rem;
-
-  > li {
-    @apply font-medium pb-1;
-    transition: color 0.2s ease;
-    cursor: pointer;
-    &:hover {
-      color: var(--text-bright);
-    }
-    &.is-active-li > .node-name--H1 {
-      @apply text-ob;
-    }
-    &.is-active-li > .node-name--H2 {
-      @apply text-ob;
-    }
-    &.is-active-li > .node-name--H3 {
-      @apply text-ob;
-    }
-  }
-
-  ol li {
-    @apply font-medium mt-1.5 mb-1.5;
-    padding-left: 1.5rem;
-    transition: color 0.2s ease;
-    cursor: pointer;
-    &:hover {
-      color: var(--text-bright);
-    }
-    &.is-active-li > .node-name--H2 {
-      @apply text-ob;
-    }
-    &.is-active-li > .node-name--H3 {
-      @apply text-ob;
-    }
-    ol li {
-      @apply font-medium mt-1.5 mb-1.5;
-      padding-left: 1.5rem;
-      transition: color 0.2s ease;
-      cursor: pointer;
-      &:hover {
-        color: var(--text-bright);
-      }
-      &.is-active-li .node-name--H3 {
-        @apply text-ob;
-      }
-    }
-  }
-
-  ol,
-  ol ol {
-    position: relative;
-  }
-
-  > li::before,
-  ol > li::before,
-  ol ol > li::before,
-  ol ol ol > li::before,
-  ol ol ol ol > li::before {
-    content: '•';
-    color: var(--text-accent);
-    display: inline-block;
-    width: 1em;
-    margin-left: -1.15em;
-    padding: 0;
-    font-weight: medium;
-    text-shadow: 0 0 0.5em var(--accent-2);
-    transition: transform 0.2s ease;
-  }
-
-  > li:hover::before,
-  ol li:hover::before {
-    transform: scale(1.3);
-  }
-
-  > li::before {
-    @apply text-xl;
-  }
-
-  > li > ol::before,
-  > li > ol > li > ol::before {
-    content: '';
-    border-left: 1px solid var(--text-accent);
-    position: absolute;
-    opacity: 0.35;
-    left: -1em;
-    top: 0;
-    bottom: 0;
-  }
-
-  > li > ol::before {
-    left: -1.25em;
-    border-left: 2px solid var(--text-accent);
-  }
-}
 .pre-and-next-article {
   .article-content {
     p {
@@ -574,7 +456,7 @@ export default defineComponent({
 </style>
 <style lang="scss" scoped>
 .my-gap {
-  gap: 1rem;
+  gap: var(--gap);
 }
 </style>
 <style lang="scss">
@@ -583,7 +465,7 @@ export default defineComponent({
   &:hover {
     transform: translateY(-3px);
     .article {
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+      box-shadow: var(--card-shadow-hover);
     }
     .article-title {
       color: var(--text-accent);

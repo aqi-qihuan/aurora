@@ -4,7 +4,7 @@
       <Breadcrumb :current="t('menu.tags')" />
       <h1 class="post-title text-white uppercase">{{ t('menu.tags') }}</h1>
     </div>
-    <div class="bg-ob-deep-800 px-14 py-16 rounded-2xl shadow-xl block tags-container">
+    <div class="inner-page-base bg-ob-deep-800 block p-5 md:p-8 lg:px-12 lg:py-12 tags-container">
       <TagList>
         <transition-group name="tag-pop" v-if="tags != '' && tags.length > 0">
           <TagItem
@@ -62,6 +62,13 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+.tags-container {
+  :deep(.tag-list) {
+    justify-content: center;
+    gap: 10px;
+  }
+}
+
 .tags-empty {
   display: flex;
   flex-direction: column;
@@ -78,8 +85,8 @@ export default defineComponent({
 }
 
 .empty-text {
-  font-size: 0.9rem;
-  opacity: 0.5;
+  font-size: 0.875rem;
+  opacity: 0.85;
 }
 
 .tag-pop-enter-active {

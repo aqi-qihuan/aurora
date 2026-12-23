@@ -23,8 +23,10 @@ export default defineComponent({
     const appStore = useAppStore()
     let defaultStatus = appStore.themeConfig.theme === 'theme-dark' ? true : false
     const svgStyle = reactive({
-      fill: 'yellow',
-      margin: '5.5px 3px 2px 5.5px'
+      fill: 'currentColor',
+      margin: '0',
+      width: '11px',
+      height: '11px'
     })
     const handleChange = (status: boolean) => {
       appStore.toggleTheme(status)

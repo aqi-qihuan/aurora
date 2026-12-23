@@ -178,69 +178,71 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
-/* ============ HOK 风格变量 ============ */
-$gold: #c9a961;
-$gold-bright: #f4d47c;
-$cyan: #00d4ff;
-$cyan-dim: #0099cc;
-$bg-deep: #0a0e1a;
-$bg-card: #0f1424;
-$bg-cover: #1a2240;
-$border-dim: #1f2942;
-$border-mid: #2a3454;
-$text-primary: #e8ecf5;
-$text-secondary: #8a93b0;
-$text-tertiary: #5a6488;
-
+/* 作品卡：跟随全局 Aurora Neon Tech Token，保留渐变点缀与技术细节 */
 .portfolio-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: $bg-card;
-  border-radius: 2px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   height: 100%;
-  border: 0.5px solid rgba(201, 169, 97, 0.25);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
 
-  /* 切角装饰 */
-  .corner {
+  &::before {
+    content: '';
     position: absolute;
-    width: 14px;
-    height: 14px;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--main-gradient);
+    opacity: 0.85;
     z-index: 3;
     pointer-events: none;
+  }
+
+  .corner {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.7;
 
     &.corner-tl {
       top: 0;
       left: 0;
-      background: $gold;
+      background: var(--text-accent);
       clip-path: polygon(0 0, 100% 0, 0 100%);
     }
 
     &.corner-br {
       bottom: 0;
       right: 0;
-      background: $gold;
+      background: var(--text-accent);
       clip-path: polygon(100% 0, 100% 100%, 0 100%);
     }
   }
 
   &:hover {
-    transform: translateY(-6px);
-    border-color: $cyan;
-    box-shadow:
-      0 8px 32px rgba(0, 212, 255, 0.15),
-      0 0 0 0.5px rgba(0, 212, 255, 0.4);
+    transform: translateY(-3px);
+    border-color: rgba(var(--text-accent-rgb), 0.35);
+    box-shadow: var(--card-shadow-hover);
 
     .corner-tl,
     .corner-br {
-      background: $cyan;
+      background: var(--text-accent);
+      opacity: 1;
     }
 
     .portfolio-cover img {
-      transform: scale(1.06);
+      transform: scale(1.05);
     }
     .cover-fallback {
       transform: scale(1.03);
@@ -248,16 +250,19 @@ $text-tertiary: #5a6488;
     .lang-bar {
       height: 4px;
     }
+    .portfolio-name {
+      color: var(--text-accent);
+    }
   }
 }
 
-/* ============ 封面 ============ */
 .portfolio-cover {
   position: relative;
   width: 100%;
   height: 170px;
   overflow: hidden;
-  background: $bg-cover;
+  flex-shrink: 0;
+  background: var(--background-secondary-alt);
 
   img {
     width: 100%;
@@ -273,77 +278,71 @@ $text-tertiary: #5a6488;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     transition: transform 0.5s ease;
-    border-bottom: 0.5px solid;
 
     .cover-letter {
-      font-size: 56px;
+      font-size: 48px;
       font-weight: 700;
+      font-family: var(--font-heading);
       color: #fff;
       line-height: 1;
-      letter-spacing: 0.02em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
     }
 
     .cover-lang {
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: rgba(255, 255, 255, 0.65);
-      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: var(--font-mono);
     }
   }
 
-  /* 渐变遮罩 */
   .cover-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to bottom,
-      rgba(10, 14, 26, 0) 0%,
-      rgba(10, 14, 26, 0.3) 50%,
-      rgba(15, 20, 36, 0.95) 100%
-    );
+    background: linear-gradient(to bottom, rgba(10, 14, 26, 0) 50%, rgba(10, 14, 26, 0.32) 100%);
     pointer-events: none;
   }
 
-  /* star 角标 */
   .star-badge {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    padding: 4px 10px;
-    background: rgba(10, 14, 26, 0.85);
-    border: 0.5px solid rgba(201, 169, 97, 0.4);
-    border-radius: 2px;
-    color: $gold-bright;
-    font-size: 11px;
-    font-weight: 600;
+    top: 10px;
+    right: 10px;
+    padding: 3px 9px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9999px;
+    color: #f8fafc;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 4px;
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(6px);
+    font-variant-numeric: tabular-nums;
 
     svg {
-      width: 11px;
-      height: 11px;
+      width: 12px;
+      height: 12px;
+      color: #fbbf24;
     }
   }
 
-  /* 底部语言色条 */
   .lang-bar {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 2px;
-    transition: height 0.3s ease;
+    height: 3px;
+    transition: height 0.25s ease;
   }
 }
 
-/* ============ 内容区 ============ */
 .portfolio-content {
   flex: 1;
-  padding: 20px 22px 22px;
+  padding: 18px 20px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -353,69 +352,73 @@ $text-tertiary: #5a6488;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 2px;
 
   .header-line {
-    width: 20px;
-    height: 1.5px;
-    background: $gold;
+    width: 16px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text-accent);
     flex-shrink: 0;
   }
 
   .header-label {
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    color: $gold;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--text-accent);
     font-weight: 500;
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     text-transform: uppercase;
   }
 
   .featured-tag {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: 4px;
     padding: 2px 8px;
-    background: linear-gradient(135deg, #f97316, #ef4444);
-    color: #fff;
-    font-size: 10px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(var(--text-accent-rgb), 0.22);
+    color: var(--text-accent);
+    font-size: 12px;
+    line-height: 1.4;
     font-weight: 500;
-    border-radius: 2px;
+    border-radius: 9999px;
     margin-left: auto;
-    letter-spacing: 0.05em;
 
     svg {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
     }
   }
 }
 
 .portfolio-name {
-  font-size: 20px;
-  font-weight: 700;
-  color: $text-primary;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-bright);
   margin: 0;
-  letter-spacing: 0.01em;
-  line-height: 1.3;
+  letter-spacing: var(--font-spacing-heading);
+  line-height: 1.35;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 0.2s ease;
 }
 
 .portfolio-desc {
   font-size: 13px;
-  line-height: 1.6;
-  color: $text-secondary;
+  line-height: 1.65;
+  color: var(--text-dim);
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 42px;
+  min-height: 43px;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
-/* 描边标签（HOK 风格） */
 .portfolio-topics {
   display: flex;
   flex-wrap: wrap;
@@ -425,59 +428,58 @@ $text-tertiary: #5a6488;
   list-style: none;
 
   li {
-    font-size: 11px;
-    color: $cyan;
-    padding: 3px 9px;
-    background: transparent;
-    border: 0.5px solid rgba(0, 212, 255, 0.35);
-    border-radius: 1px;
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    letter-spacing: 0.02em;
+    font-size: 12px;
+    color: var(--text-accent);
+    padding: 2px 8px;
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-family: var(--font-mono);
   }
 }
 
 .portfolio-divider {
-  height: 0.5px;
-  background: $border-dim;
-  margin: 4px 0;
+  height: 1px;
+  background: var(--card-border);
+  margin: 2px 0;
 }
 
 .portfolio-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: $text-secondary;
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  gap: 6px 8px;
+  font-size: 12px;
+  color: var(--text-dim);
 
   .lang-dot {
     display: inline-block;
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    flex-shrink: 0;
   }
 
   .meta-text {
-    color: $text-secondary;
+    color: var(--text-dim);
   }
 
   .meta-divider {
-    width: 0.5px;
-    height: 8px;
-    background: $border-mid;
+    width: 1px;
+    height: 10px;
+    background: var(--card-border);
   }
 
   .meta-icon {
-    width: 11px;
-    height: 11px;
-    color: $text-tertiary;
+    width: 13px;
+    height: 13px;
+    color: var(--text-faint);
   }
 }
 
-/* 按钮区 */
 .portfolio-actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-top: auto;
   padding-top: 10px;
 
@@ -486,117 +488,60 @@ $text-tertiary: #5a6488;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 9px 14px;
-    border-radius: 1px;
-    font-size: 12px;
-    font-weight: 600;
+    min-height: 38px;
+    box-sizing: border-box;
+    padding: 8px 14px;
+    border-radius: var(--radius-control);
+    font-size: 13px;
+    font-weight: 500;
     text-decoration: none;
-    transition: all 0.25s ease;
-    cursor: pointer;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-
-    svg {
-      width: 13px;
-      height: 13px;
-    }
-  }
-
-  /* 主按钮：金色实心 */
-  .btn-primary {
-    flex: 1;
-    background: linear-gradient(135deg, $gold 0%, darken($gold, 12%) 100%);
-    color: $bg-deep;
-    border: 0.5px solid $gold;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 
     &:hover {
-      background: linear-gradient(135deg, $gold-bright 0%, $gold 100%);
-      box-shadow: 0 0 16px rgba(201, 169, 97, 0.4);
-      transform: translateY(-1px);
+      opacity: 1;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
     }
   }
 
-  /* 次按钮：描边幽灵 */
+  .btn-primary {
+    flex: 1;
+    background: var(--text-accent);
+    color: var(--accent-contrast, #ffffff);
+    border: 1px solid transparent;
+
+    &:hover {
+      background: var(--text-a-hover);
+      box-shadow: var(--accent-glow);
+      color: var(--accent-contrast, #ffffff);
+    }
+  }
+
   .btn-ghost {
     flex: 1;
     background: transparent;
-    color: $text-secondary;
-    border: 0.5px solid $border-mid;
+    color: var(--text-dim);
+    border: 1px solid var(--card-border);
 
     &:hover {
-      border-color: $cyan;
-      color: $cyan;
-      background: rgba(0, 212, 255, 0.05);
+      border-color: rgba(var(--text-accent-rgb), 0.4);
+      color: var(--text-accent);
+      background: var(--accent-soft);
     }
   }
 }
 
-/* ============ 浅色主题适配 ============ */
+/* 浅色主题卡片底色微调（保留 scoped 选择器，严禁裸 :global 泄漏） */
 .theme-light .portfolio-card {
-  background: #ffffff;
-  border-color: rgba(201, 169, 97, 0.3);
+  background: var(--glass-bg);
+  border-color: var(--card-border);
+  box-shadow: var(--card-shadow);
 
   .portfolio-cover {
-    background: #f5f7fa;
-
-    .cover-overlay {
-      background: linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.2) 60%,
-        rgba(255, 255, 255, 0.9) 100%
-      );
-    }
-
-    .star-badge {
-      background: rgba(255, 255, 255, 0.9);
-      border-color: rgba(201, 169, 97, 0.4);
-      color: #a88a4a;
-    }
-  }
-
-  .portfolio-name {
-    color: #1a1f36;
-  }
-
-  .portfolio-desc {
-    color: #5a6488;
-  }
-
-  .portfolio-divider {
-    background: #e5e8f0;
-  }
-
-  .portfolio-meta {
-    color: #8a93b0;
-
-    .meta-divider {
-      background: #d5dae5;
-    }
-    .meta-icon {
-      color: #aab2c8;
-    }
-  }
-
-  .portfolio-actions {
-    .btn-primary {
-      color: #ffffff;
-    }
-    .btn-ghost {
-      color: #5a6488;
-      border-color: #d5dae5;
-
-      &:hover {
-        border-color: #0099cc;
-        color: #0099cc;
-        background: rgba(0, 153, 204, 0.04);
-      }
-    }
-  }
-
-  &:hover {
-    border-color: #0099cc;
-    box-shadow: 0 8px 32px rgba(0, 153, 204, 0.12);
+    background: var(--background-secondary-alt);
   }
 }
 </style>

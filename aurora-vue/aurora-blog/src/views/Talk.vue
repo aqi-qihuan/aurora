@@ -179,7 +179,7 @@ export default defineComponent({
   margin-left: 12px;
 }
 .user-nickname {
-  font-weight: 530;
+  font-weight: 500;
   color: var(--text-bright);
 }
 .time {
@@ -195,7 +195,7 @@ export default defineComponent({
   line-height: 1.8;
   white-space: pre-line;
   word-wrap: break-word;
-  word-break: break-all;
+  overflow-wrap: break-word; word-break: normal;
   color: var(--text-normal);
 }
 .talk-content :deep(img) {
