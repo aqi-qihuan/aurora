@@ -89,7 +89,7 @@ func (s *EmailService) SendVerificationCode(toEmail string, code string) error {
 
 	data := VerificationCodeData{
 		Code:      code,
-		ExpireMin: time.Duration(s.cfg.VerifyCodeExpire) * time.Minute,
+		ExpireMin: s.cfg.VerifyCodeExpire,
 	}
 	body, err := renderTemplate(verificationCodeTmpl, data)
 	if err != nil {
@@ -284,7 +284,7 @@ type SubscribeNotifyData struct {
 // VerificationCodeData 验证码数据
 type VerificationCodeData struct {
 	Code      string
-	ExpireMin time.Duration
+	ExpireMin int64
 }
 
 // ==================== HTML 邮件模板 ====================
@@ -303,4 +303,4 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 const verificationCodeTmpl = `
 <!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f7fa;color:#333;margin:0;padding:20px;display:flex;align-items:center;justify-content:center;min-height:100vh}.container{max-width:480px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.1)}.header{background:linear-gradient(135deg,#f093fb,#f5576c);padding:40px;text-align:center}.code{font-size:36px;font-weight:700;letter-spacing:8px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.15)}.content{padding:40px;text-align:center}.expire-notice{color:#999;font-size:13px;margin-top:16px}
-</style></head><body><div class="container"><div class="header"><div class="code">{{.Code}}</div></div><div class="content"><p style="font-size:16px;color:#333">您的验证码如上所示</p><p style="color:#666">验证码将在 <strong>{{printf "%.0f" .ExpireMin}} 分钟</strong>后过期</p><p class="expire-notice">如果这不是您的操作，请忽略此邮件</p></div></div></body></html>`
+</style></head><body><div class="container"><div class="header"><div class="code">{{.Code}}</div></div><div class="content"><p style="font-size:16px;color:#333">您的验证码如上所示</p><p style="color:#666">验证码将在 <strong>{{.ExpireMin}} 分钟</strong>后过期</p><p class="expire-notice">如果这不是您的操作，请忽略此邮件</p></div></div></body></html>`

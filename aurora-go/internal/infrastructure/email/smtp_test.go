@@ -68,3 +68,16 @@ func TestEncodeRFC2047_StripsCRLFAndLongSubject(t *testing.T) {
 		}
 	}
 }
+
+func TestVerificationCodeTemplateRendering(t *testing.T) {
+	body, err := renderTemplate(verificationCodeTmpl, VerificationCodeData{Code: "123456", ExpireMin: 5})
+	if err != nil {
+		t.Fatalf("render error: %v", err)
+	}
+	if strings.Contains(body, "%!") || strings.Contains(body, "Duration") {
+		t.Errorf("template contains format error placeholder: %s", body)
+	}
+	if !strings.Contains(body, "<strong>5 分钟</strong>") || !strings.Contains(body, "123456") {
+		t.Errorf("expected expiry 5 minutes and code in body, got: %s", body)
+	}
+}
