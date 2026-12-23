@@ -192,20 +192,28 @@ http {
         access_log /var/log/nginx/dai.access.log;
         error_log /var/log/nginx/dai.error.log;
 
-        location / {
-            proxy_pass http://129.226.195.114:5800;
+        root /usr/share/nginx/nexus;
+        index index.html;
 
-            # 代理头设置
+        # 后端 API 反代到网关（upstream 地址以线上实际网关为准，此处记录线上真实写法）
+        location ~ ^/(account-service|data-service|engine-service|ai|actuator|gateway-service)/ {
+            proxy_pass http://10.1.8.7:18000;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_read_timeout 120s;
+        }
 
-            # 超时设置
-            proxy_connect_timeout 1m;
-            proxy_send_timeout 1m;
-            proxy_read_timeout 1m;
-            proxy_intercept_errors on;
+        # 兜底 /api/*（防 SPA 路由 index.html 被当 JSON 解析）
+        location ^~ /api/ {
+            default_type application/json;
+            return 404 '{"code":404,"msg":"API not found"}';
+        }
+
+        # 前端静态文件 + SPA 回退
+        location / {
+            try_files $uri $uri/ /index.html;
         }
     }
     include /etc/nginx/conf.d/*.conf;

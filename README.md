@@ -37,7 +37,7 @@
 | 🖥️ 站点 | 🔗 链接 | 🔑 账号 |
 |:--------|:--------|:--------|
 | 🏠 前台 | [www.aqi125.cn](https://www.aqi125.cn) | — |
-| ⚙️ 后台 | [admin.aqi125.cn](https://admin.aqi125.cn) | `test@163.com` / `123456` |
+| ⚙️ 后台 | [admin.aqi125.cn](https://admin.aqi125.cn) | 需管理员授权账号登录（账号密码不在文档中公开） |
 
 ---
 
